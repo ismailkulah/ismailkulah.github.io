@@ -1,7 +1,8 @@
 ---
 title: "Crypto Lab"
-description: "Kapsamli sifreleme ve kodlama araclari - Base64, Hash, Caesar, Vigenere, RSA, AES ve daha fazlasi"
+description: "12 sifreleme yontemi - Base64 Hash Caesar Vigenere XOR"
 date: 2024-01-01
+type: "tools"
+layout: "single"
 tool_url: "/tools/crypto-lab-v2.html"
-layout: "tools/single"
 ---

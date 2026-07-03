@@ -1,7 +1,8 @@
 ---
 title: "Universal Log Parser"
-description: "Her log kaynagindan gelen veriyi satir satir parse eder - IIS, Apache, Windows Event, Syslog, Firewall, WAF"
+description: "IIS Apache Windows Event Syslog Firewall WAF parse"
 date: 2024-01-01
+type: "tools"
+layout: "single"
 tool_url: "/tools/universal-log-parser.html"
-layout: "tools/single"
 ---

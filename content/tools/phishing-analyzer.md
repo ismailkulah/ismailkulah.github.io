@@ -1,7 +1,8 @@
 ---
 title: "PhishGuard Terminator"
-description: "Gelismis phishing analiz motoru - URL, e-posta ve domain risk analizi"
+description: "Gelismis phishing analiz motoru"
 date: 2024-01-01
+type: "tools"
+layout: "single"
 tool_url: "/tools/phishguard.html"
-layout: "tools/single"
 ---

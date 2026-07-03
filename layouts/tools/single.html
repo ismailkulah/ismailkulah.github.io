@@ -4,35 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ .Title }} | CyberSec Lab</title>
-{{ partial "head.html" . }}
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-.tool-frame-wrapper {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-.tool-frame-wrapper iframe {
-  width: 100%;
-  height: 85vh;
-  border: none;
-  border-radius: 8px;
-  display: block;
-}
+:root{--bg:#030712;--bg1:#080f1e;--bg2:#0d1526;--cyan:#00f0ff;--purple:#bd00ff;--green:#00ff88;--t0:#fff;--t1:#b8cce0;--t2:#5a7a96;--border:rgba(0,240,255,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0px,rgba(0,0,0,.03) 1px,transparent 1px,transparent 2px);pointer-events:none;z-index:999}
+.sb{position:fixed;top:0;left:0;right:0;z-index:950;background:linear-gradient(90deg,rgba(0,255,136,.08),rgba(0,240,255,.08),rgba(189,0,255,.08));border-bottom:1px solid var(--border);padding:5px 24px;display:flex;align-items:center;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t2)}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;display:inline-block;margin-right:6px}
+nav{position:fixed;top:26px;left:0;right:0;z-index:900;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;background:rgba(3,7,18,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.logo{font-size:14px;font-weight:700;color:var(--cyan);font-family:'JetBrains Mono',monospace;text-decoration:none}
+.logo::before{content:'▸ ';color:var(--purple)}
+.nav-links{display:flex;gap:24px;list-style:none}
+.nav-links a{color:var(--t2);text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--cyan)}
+.page{padding:100px 24px 40px;max-width:1200px;margin:0 auto}
+.bc{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t2);margin-bottom:14px}
+.bc a{color:var(--cyan);text-decoration:none}
+.bc a:hover{text-decoration:underline}
+.bc span{margin:0 6px}
+.th{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.tt{font-size:22px;font-weight:700;color:var(--t0);display:flex;align-items:center;gap:10px}
+.tt::before{content:'◈';color:var(--cyan)}
+.td{font-size:13px;color:var(--t2);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--t2);text-decoration:none;font-size:12px;font-family:'JetBrains Mono',monospace;transition:all .2s}
+.back:hover{color:var(--cyan);border-color:var(--cyan)}
+.frame{width:100%;height:calc(100vh - 200px);min-height:600px;border:1px solid var(--border);border-radius:12px;background:var(--bg);display:block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:600px){.nav-links{display:none}.frame{height:80vh}}
 </style>
 </head>
-<body class="dark">
-{{- partial "header.html" . }}
-<main class="main">
-<article class="post-single">
-  <header class="post-header">
-    <h1 class="post-title">{{ .Title }}</h1>
-    <p class="post-description">{{ .Description }}</p>
-  </header>
-  <div class="tool-frame-wrapper">
-    <iframe src="{{ .Params.tool_url }}" loading="lazy" title="{{ .Title }}"></iframe>
+<body>
+<div class="sb">
+  <span><span class="sb-dot"></span>SYSTEM ONLINE</span>
+  <span style="color:var(--cyan)" id="clk"></span>
+</div>
+<nav>
+  <a class="logo" href="/">ismailkulah@cybersec:~$</a>
+  <ul class="nav-links">
+    <li><a href="/tools/">Araçlar</a></li>
+    <li><a href="/blog/">Blog</a></li>
+    <li><a href="/writeups/">Write-ups</a></li>
+    <li><a href="/about/">Hakkımda</a></li>
+  </ul>
+</nav>
+<div class="page">
+  <div class="bc"><a href="/">Ana Sayfa</a><span>›</span><a href="/tools/">Araçlar</a><span>›</span>{{ .Title }}</div>
+  <div class="th">
+    <div>
+      <div class="tt">{{ .Title }}</div>
+      <div class="td">{{ .Description }}</div>
+    </div>
+    <a class="back" href="/tools/">← Tüm Araçlar</a>
   </div>
-</article>
-</main>
-{{- partial "footer.html" . }}
+  <iframe class="frame" src="{{ .Params.tool_url }}" loading="lazy" title="{{ .Title }}" frameborder="0"></iframe>
+</div>
+<script>
+function c(){var n=new Date(),t=new Date(n.toLocaleString('en-US',{timeZone:'Europe/Istanbul'}));document.getElementById('clk').textContent='🕐 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0')+' TR';}
+setInterval(c,1000);c();
+</script>
 </body>
 </html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Lab v2</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030712;--bg1:#080f1e;--bg2:#0d1526;--cyan:#00f0ff;--purple:#bd00ff;--green:#00ff88;--red:#ff2244;--orange:#ff8c00;--yellow:#ffcc00;--t0:#fff;--t1:#b8cce0;--t2:#5a7a96;--border:rgba(0,240,255,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;padding:20px 16px}
+.container{max-width:900px;margin:0 auto}
+h1{font-size:22px;font-weight:700;color:var(--cyan);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+h1::before{content:'◈';color:var(--purple)}
+.sub{font-size:12px;color:var(--t2);font-family:'JetBrains Mono',monospace;margin-bottom:20px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg1);color:var(--t2);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.tab.active{background:rgba(0,240,255,.1);border-color:var(--cyan);color:var(--cyan)}
+.tab:hover:not(.active){color:var(--t1)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px}
+.info{font-size:12px;color:var(--t2);border-left:3px solid var(--cyan);padding:8px 12px;background:rgba(0,240,255,.04);border-radius:4px;margin-bottom:14px;line-height:1.6;font-family:'JetBrains Mono',monospace}
+.info strong{color:var(--cyan)}
+textarea,input[type=text],input[type=number],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--t0);font-family:'JetBrains Mono',monospace;font-size:13px;padding:11px 14px;outline:none;transition:border-color .2s;margin-bottom:10px}
+textarea{min-height:90px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--cyan)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{border:none;border-radius:8px;padding:9px 18px;font-size:13px;cursor:pointer;font-weight:600;font-family:'Rajdhani',sans-serif;transition:all .2s}
+.btn-p{background:var(--cyan);color:#000}.btn-p:hover{opacity:.9}
+.btn-s{background:var(--bg2);color:var(--t2);border:1px solid var(--border)}.btn-s:hover{color:var(--cyan);border-color:var(--cyan)}
+.btn-w{background:var(--purple);color:#fff}.btn-w:hover{opacity:.9}
+.output{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--green);min-height:60px;word-break:break-all;white-space:pre-wrap;margin-top:4px}
+.output.error{color:var(--red)}
+label{font-size:12px;color:var(--t2);display:block;margin-bottom:5px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.row label{white-space:nowrap;margin:0}
+.hash-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.hash-algo{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:flex;justify-content:space-between}
+.hash-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);word-break:break-all}
+.copy-sm{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--t2);border:1px solid var(--border);cursor:pointer}
+.copy-sm:hover{color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Crypto Lab</h1>
+  <div class="sub">Kapsamlı şifreleme, kodlama ve kriptografi araçları</div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="sw('base64',this)">Base64</div>
+    <div class="tab" onclick="sw('hash',this)">Hash</div>
+    <div class="tab" onclick="sw('caesar',this)">Caesar</div>
+    <div class="tab" onclick="sw('vigenere',this)">Vigenere</div>
+    <div class="tab" onclick="sw('hex',this)">Hex/Binary</div>
+    <div class="tab" onclick="sw('rot',this)">ROT</div>
+    <div class="tab" onclick="sw('morse',this)">Morse</div>
+    <div class="tab" onclick="sw('url',this)">URL</div>
+    <div class="tab" onclick="sw('xor',this)">XOR</div>
+    <div class="tab" onclick="sw('atbash',this)">Atbash</div>
+    <div class="tab" onclick="sw('bacon',this)">Bacon</div>
+    <div class="tab" onclick="sw('rail',this)">Rail Fence</div>
+  </div>
+
+  <!-- BASE64 -->
+  <div class="panel active" id="panel-base64">
+    <div class="card">
+      <div class="info"><strong>Base64:</strong> Binary veriyi ASCII'ye çevirir. JWT, e-posta eki, web API'larında yaygın. Şifreleme DEĞİL, sadece kodlama.</div>
+      <label>Metin</label>
+      <textarea id="b64-in" placeholder="Encode/decode edilecek metin..."></textarea>
+      <div class="btn-row">
+        <button class="btn-p" onclick="b64e()">Encode →</button>
+        <button class="btn-s" onclick="b64d()">← Decode</button>
+        <button class="btn-s" onclick="swapIO('b64-in','b64-out')">↕ Swap</button>
+      </div>
+      <label>Sonuç</label>
+      <div class="output" id="b64-out">Sonuç burada</div>
+      <button class="copy-sm" style="margin-top:6px" onclick="copyEl('b64-out')">Kopyala</button>
+    </div>
+  </div>
+
+  <!-- HASH -->
+  <div class="panel" id="panel-hash">
+    <div class="card">
+      <div class="info"><strong>Hash:</strong> Tek yönlü dönüşüm. MD5/SHA-1 artık güvensiz. Parola saklama için SHA-256+ veya bcrypt kullanın. Hash → plaintext için hashcat/john kullanılır.</div>
+      <label>Metin</label>
+      <textarea id="hash-in" placeholder="Hash alınacak metin..."></textarea>
+      <button class="btn-p" onclick="computeHash()">Tüm Hash'leri Hesapla</button>
+      <div id="hash-results" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- CAESAR -->
+  <div class="panel" id="panel-caesar">
+    <div class="card">
+      <div class="info"><strong>Caesar Cipher:</strong> Her harfi n pozisyon kaydırır. ROT13 özel hali (n=13). CTF'lerde çok yaygın. Brute force ile 25 olasılığın tümünü dene.</div>
+      <label>Metin</label>
+      <textarea id="cs-in" placeholder="Caesar şifreleme/çözme..."></textarea>
+      <div class="row">
+        <label>Kaydırma:</label>
+        <input type="number" id="cs-shift" value="13" min="1" max="25" style="width:80px;margin:0">
+      </div>
+      <div class="btn-row">
+        <button class="btn-p" onclick="cse()">Şifrele →</button>
+        <button class="btn-s" onclick="csd()">← Çöz</button>
+        <button class="btn-w" onclick="csbf()">Brute Force (1-25)</button>
+      </div>
+      <div class="output" id="cs-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- VIGENERE -->
+  <div class="panel" id="panel-vigenere">
+    <div class="card">
+      <div class="info"><strong>Vigenere Cipher:</strong> Caesar'ın gelişmiş versiyonu, anahtar kelime kullanır. Her harf farklı miktarda kaydırılır. Index of Coincidence ile çözülebilir.</div>
+      <label>Metin</label>
+      <textarea id="vig-in" placeholder="Vigenere şifreleme/çözme..."></textarea>
+      <label>Anahtar Kelime</label>
+      <input type="text" id="vig-key" placeholder="Örnek: SECRET">
+      <div class="btn-row">
+        <button class="btn-p" onclick="vige()">Şifrele →</button>
+        <button class="btn-s" onclick="vigd()">← Çöz</button>
+      </div>
+      <div class="output" id="vig-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- HEX/BINARY -->
+  <div class="panel" id="panel-hex">
+    <div class="card">
+      <div class="info"><strong>Hex/Binary/Octal:</strong> Sayı sistemi dönüşümleri. Hex dump, network paket analizi ve memory forensics'te temel.</div>
+      <label>Metin veya Hex Değeri</label>
+      <input type="text" id="hex-in" placeholder="Metin, hex veya binary gir...">
+      <div class="btn-row">
+        <button class="btn-p" onclick="toHex()">→ Hex</button>
+        <button class="btn-s" onclick="fromHex()">Hex → Metin</button>
+        <button class="btn-p" onclick="toBin()">→ Binary</button>
+        <button class="btn-s" onclick="fromBin()">Binary → Metin</button>
+        <button class="btn-s" onclick="toOct()">→ Octal</button>
+        <button class="btn-s" onclick="toDecArr()">→ Decimal[]</button>
+      </div>
+      <div class="output" id="hex-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- ROT -->
+  <div class="panel" id="panel-rot">
+    <div class="card">
+      <div class="info"><strong>ROT Varyantları:</strong> ROT13 (harf +13), ROT47 (tüm ASCII +47), ROT5 (sadece rakam +5), ROT18 (ROT13+ROT5 kombine). CTF klasiği.</div>
+      <label>Metin</label>
+      <textarea id="rot-in" placeholder="ROT dönüşümü yapılacak metin..."></textarea>
+      <div class="btn-row">
+        <button class="btn-p" onclick="rot(13)">ROT13</button>
+        <button class="btn-s" onclick="rot47fun()">ROT47</button>
+        <button class="btn-s" onclick="rot5fun()">ROT5</button>
+        <button class="btn-s" onclick="rot18fun()">ROT18</button>
+      </div>
+      <div class="output" id="rot-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- MORSE -->
+  <div class="panel" id="panel-morse">
+    <div class="card">
+      <div class="info"><strong>Morse Kodu:</strong> Nokta (.) ve tire (-) ile harf kodlama. Steganografi ve CTF sorularında sık. Kelimeler / ile ayrılır.</div>
+      <label>Metin</label>
+      <textarea id="morse-in" placeholder="Metni Morse'a veya Morse'u metne çevir..."></textarea>
+      <div class="btn-row">
+        <button class="btn-p" onclick="toMorse()">→ Morse</button>
+        <button class="btn-s" onclick="fromMorse()">Morse → Metin</button>
+      </div>
+      <div class="output" id="morse-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- URL -->
+  <div class="panel" id="panel-url">
+    <div class="card">
+      <div class="info"><strong>URL Encoding:</strong> Özel karakterleri %XX formatına çevirir. XSS/SQLi payload'larında ve web forensics'te kritik. Double encoding: %2520 → %20 → space.</div>
+      <label>Metin</label>
+      <textarea id="url-in" placeholder="URL encode/decode edilecek metin..."></textarea>
+      <div class="btn-row">
+        <button class="btn-p" onclick="urlEnc()">URL Encode →</button>
+        <button class="btn-s" onclick="urlDec()">← URL Decode</button>
+        <button class="btn-p" onclick="urlEncFull()">Tam Encode →</button>
+        <button class="btn-s" onclick="htmlEnc()">HTML Entity →</button>
+      </div>
+      <div class="output" id="url-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- XOR -->
+  <div class="panel" id="panel-xor">
+    <div class="card">
+      <div class="info"><strong>XOR Şifreleme:</strong> Temel simetrik şifreleme. Malware analizinde yaygın (C2 payload obfuscation). Aynı anahtar ile şifreleme ve çözme yapılır.</div>
+      <label>Metin</label>
+      <textarea id="xor-in" placeholder="XOR uygulanacak metin..."></textarea>
+      <label>Anahtar (tek karakter veya hex: 0x41)</label>
+      <input type="text" id="xor-key" placeholder="Örnek: A veya 0x41 veya 42">
+      <div class="btn-row">
+        <button class="btn-p" onclick="xorFun()">XOR Uygula</button>
+        <button class="btn-s" onclick="xorHex()">XOR → Hex Çıktı</button>
+      </div>
+      <div class="output" id="xor-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- ATBASH -->
+  <div class="panel" id="panel-atbash">
+    <div class="card">
+      <div class="info"><strong>Atbash Cipher:</strong> İbranice kökenli, A↔Z, B↔Y şeklinde alfabeyi ters çevirir. Kendi tersidir (çözme=şifreleme). CTF'lerde görülür.</div>
+      <label>Metin</label>
+      <textarea id="atbash-in" placeholder="Atbash şifreleme/çözme (aynı işlem)..."></textarea>
+      <button class="btn-p" onclick="atbashFun()">Atbash Uygula (Şifrele/Çöz)</button>
+      <div class="output" id="atbash-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- BACON -->
+  <div class="panel" id="panel-bacon">
+    <div class="card">
+      <div class="info"><strong>Bacon Cipher:</strong> Her harfi 5 bitlik A/B kombinasyonuyla kodlar. Steganografide kullanılır. A=AAAAA, B=AAAAB, ..., Z=BBBBB.</div>
+      <label>Metin</label>
+      <textarea id="bacon-in" placeholder="Bacon şifreleme/çözme..."></textarea>
+      <div class="btn-row">
+        <button class="btn-p" onclick="baconEnc()">Bacon Encode →</button>
+        <button class="btn-s" onclick="baconDec()">← Bacon Decode</button>
+      </div>
+      <div class="output" id="bacon-out">Sonuç burada</div>
+    </div>
+  </div>
+
+  <!-- RAIL FENCE -->
+  <div class="panel" id="panel-rail">
+    <div class="card">
+      <div class="info"><strong>Rail Fence Cipher:</strong> Metin zigzag şeklinde n rayına yazılır, raylar soldan sağa okunur. 2-3 raylı versiyonu CTF'lerde yaygın.</div>
+      <label>Metin</label>
+      <textarea id="rail-in" placeholder="Rail fence şifreleme/çözme..."></textarea>
+      <div class="row">
+        <label>Ray Sayısı:</label>
+        <input type="number" id="rail-n" value="3" min="2" max="10" style="width:70px;margin:0">
+      </div>
+      <div class="btn-row">
+        <button class="btn-p" onclick="railEnc()">Şifrele →</button>
+        <button class="btn-s" onclick="railDec()">← Çöz</button>
+      </div>
+      <div class="output" id="rail-out">Sonuç burada</div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+function sw(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+function set(id,val,err){
+  var el=document.getElementById(id);
+  el.textContent=val;
+  el.className=err?'output error':'output';
+}
+function swapIO(inId,outId){
+  var o=document.getElementById(outId).textContent;
+  if(o&&o!=='Sonuç burada')document.getElementById(inId).value=o;
+}
+function copyEl(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+}
+
+// BASE64
+function b64e(){try{set('b64-out',btoa(unescape(encodeURIComponent(document.getElementById('b64-in').value))));}catch(e){set('b64-out','Hata: '+e.message,true);}}
+function b64d(){try{set('b64-out',decodeURIComponent(escape(atob(document.getElementById('b64-in').value.trim()))));}catch(e){set('b64-out','Geçersiz Base64',true);}}
+
+// HASH
+async function computeHash(){
+  var text=document.getElementById('hash-in').value;
+  var enc=new TextEncoder();
+  var data=enc.encode(text);
+  var algos=['SHA-1','SHA-256','SHA-384','SHA-512'];
+  var div=document.getElementById('hash-results');
+  div.innerHTML='';
+  for(var i=0;i<algos.length;i++){
+    var buf=await crypto.subtle.digest(algos[i],data);
+    var hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    var algo=algos[i];
+    div.innerHTML+='<div class="hash-item"><div class="hash-algo"><span>'+algo+'</span><button class="copy-sm" onclick="navigator.clipboard.writeText(\''+hex+'\')">Kopyala</button></div><div class="hash-val">'+hex+'</div></div>';
+  }
+}
+
+// CAESAR
+function csShift(t,n,d){var s=d?(26-(n%26)):n;return t.split('').map(c=>{if(/[a-z]/.test(c))return String.fromCharCode((c.charCodeAt(0)-97+s)%26+97);if(/[A-Z]/.test(c))return String.fromCharCode((c.charCodeAt(0)-65+s)%26+65);return c;}).join('');}
+function cse(){set('cs-out',csShift(document.getElementById('cs-in').value,parseInt(document.getElementById('cs-shift').value),false));}
+function csd(){set('cs-out',csShift(document.getElementById('cs-in').value,parseInt(document.getElementById('cs-shift').value),true));}
+function csbf(){var t=document.getElementById('cs-in').value;var o='';for(var i=1;i<=25;i++)o+='Shift '+String(i).padStart(2,' ')+': '+csShift(t,i,false)+'\n';set('cs-out',o);}
+
+// VIGENERE
+function vigShift(t,k,d){k=k.toUpperCase().replace(/[^A-Z]/g,'');if(!k)return'Anahtar yalnızca harf içermeli';var j=0;return t.split('').map(c=>{if(/[a-zA-Z]/.test(c)){var b=c<='Z'?65:97;var kc=k[j%k.length].charCodeAt(0)-65;var s=d?(26-kc):kc;j++;return String.fromCharCode((c.charCodeAt(0)-b+s)%26+b);}return c;}).join('');}
+function vige(){set('vig-out',vigShift(document.getElementById('vig-in').value,document.getElementById('vig-key').value,false));}
+function vigd(){set('vig-out',vigShift(document.getElementById('vig-in').value,document.getElementById('vig-key').value,true));}
+
+// HEX/BINARY
+function toHex(){set('hex-out',document.getElementById('hex-in').value.split('').map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' '));}
+function fromHex(){try{set('hex-out',document.getElementById('hex-in').value.trim().split(/\s+/).map(h=>String.fromCharCode(parseInt(h,16))).join(''));}catch(e){set('hex-out','Geçersiz hex',true);}}
+function toBin(){set('hex-out',document.getElementById('hex-in').value.split('').map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' '));}
+function fromBin(){try{set('hex-out',document.getElementById('hex-in').value.trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join(''));}catch(e){set('hex-out','Geçersiz binary',true);}}
+function toOct(){set('hex-out',document.getElementById('hex-in').value.split('').map(c=>c.charCodeAt(0).toString(8)).join(' '));}
+function toDecArr(){set('hex-out',document.getElementById('hex-in').value.split('').map(c=>c.charCodeAt(0)).join(', '));}
+
+// ROT
+function rot(n){set('rot-out',document.getElementById('rot-in').value.replace(/[a-zA-Z]/g,c=>{var b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n)%26+b);}));}
+function rot47fun(){set('rot-out',document.getElementById('rot-in').value.replace(/[!-~]/g,c=>String.fromCharCode(33+(c.charCodeAt(0)-33+47)%94)));}
+function rot5fun(){set('rot-out',document.getElementById('rot-in').value.replace(/[0-9]/g,c=>String.fromCharCode((c.charCodeAt(0)-48+5)%10+48)));}
+function rot18fun(){set('rot-out',document.getElementById('rot-in').value.replace(/[a-zA-Z0-9]/g,c=>{if(/[0-9]/.test(c))return String.fromCharCode((c.charCodeAt(0)-48+5)%10+48);var b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b);}));}
+
+// MORSE
+var M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+var MR=Object.fromEntries(Object.entries(M).map(function(e){return[e[1],e[0]];}));
+function toMorse(){set('morse-out',document.getElementById('morse-in').value.toUpperCase().split('').map(c=>c===' '?'/':(M[c]||'?')).join(' '));}
+function fromMorse(){set('morse-out',document.getElementById('morse-in').value.split(' ').map(c=>c==='/'?' ':(MR[c]||'?')).join(''));}
+
+// URL
+function urlEnc(){set('url-out',encodeURIComponent(document.getElementById('url-in').value));}
+function urlDec(){try{set('url-out',decodeURIComponent(document.getElementById('url-in').value));}catch(e){set('url-out','Geçersiz URL encoding',true);}}
+function urlEncFull(){set('url-out',document.getElementById('url-in').value.split('').map(c=>encodeURIComponent(c)).join(''));}
+function htmlEnc(){set('url-out',document.getElementById('url-in').value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'));}
+
+// XOR
+function xorFun(){
+  var t=document.getElementById('xor-in').value;
+  var k=document.getElementById('xor-key').value.trim();
+  var keyVal;
+  if(k.startsWith('0x')||k.startsWith('0X'))keyVal=parseInt(k,16);
+  else if(k.length===1)keyVal=k.charCodeAt(0);
+  else keyVal=parseInt(k)||0;
+  set('xor-out',t.split('').map(c=>String.fromCharCode(c.charCodeAt(0)^keyVal)).join(''));
+}
+function xorHex(){
+  var t=document.getElementById('xor-in').value;
+  var k=document.getElementById('xor-key').value.trim();
+  var keyVal;
+  if(k.startsWith('0x'))keyVal=parseInt(k,16);
+  else if(k.length===1)keyVal=k.charCodeAt(0);
+  else keyVal=parseInt(k)||0;
+  set('xor-out',t.split('').map(c=>(c.charCodeAt(0)^keyVal).toString(16).padStart(2,'0')).join(' '));
+}
+
+// ATBASH
+function atbashFun(){set('atbash-out',document.getElementById('atbash-in').value.split('').map(c=>{if(/[a-z]/.test(c))return String.fromCharCode(122-(c.charCodeAt(0)-97));if(/[A-Z]/.test(c))return String.fromCharCode(90-(c.charCodeAt(0)-65));return c;}).join(''));}
+
+// BACON
+var BACON_MAP={A:'AAAAA',B:'AAAAB',C:'AAABA',D:'AAABB',E:'AABAA',F:'AABAB',G:'AABBA',H:'AABBB',I:'ABAAA',J:'ABAAB',K:'ABABA',L:'ABABB',M:'ABBAA',N:'ABBAB',O:'ABBBA',P:'ABBBB',Q:'BAAAA',R:'BAAAB',S:'BAABA',T:'BAABB',U:'BABAA',V:'BABAB',W:'BABBA',X:'BABBB',Y:'BAAAA',Z:'BBAAB'};
+var BACON_REV=Object.fromEntries(Object.entries(BACON_MAP).map(function(e){return[e[1],e[0]];}));
+function baconEnc(){set('bacon-out',document.getElementById('bacon-in').value.toUpperCase().replace(/[^A-Z ]/g,'').split('').map(c=>c===' '?' ':(BACON_MAP[c]||'?')).join(' '));}
+function baconDec(){
+  var t=document.getElementById('bacon-in').value.trim();
+  var groups=t.toUpperCase().split(/\s+/);
+  var out=groups.map(g=>BACON_REV[g]||' ').join('');
+  set('bacon-out',out);
+}
+
+// RAIL FENCE
+function railEnc(){
+  var t=document.getElementById('rail-in').value;
+  var n=parseInt(document.getElementById('rail-n').value)||3;
+  if(n<2){set('rail-out','En az 2 ray gerekli',true);return;}
+  var rails=Array.from({length:n},()=>'');
+  var r=0,d=1;
+  for(var i=0;i<t.length;i++){
+    rails[r]+=t[i];
+    if(r===0)d=1;else if(r===n-1)d=-1;
+    r+=d;
+  }
+  set('rail-out',rails.join(''));
+}
+function railDec(){
+  var t=document.getElementById('rail-in').value;
+  var n=parseInt(document.getElementById('rail-n').value)||3;
+  if(n<2){set('rail-out','En az 2 ray gerekli',true);return;}
+  var len=t.length;
+  var indices=Array(len).fill(0);
+  var r=0,d=1;
+  for(var i=0;i<len;i++){
+    indices[i]=r;
+    if(r===0)d=1;else if(r===n-1)d=-1;
+    r+=d;
+  }
+  var railLens=Array(n).fill(0);
+  indices.forEach(function(ri){railLens[ri]++;});
+  var railPos=Array(n).fill(0);
+  var railStart=[0];
+  for(var i=1;i<n;i++)railStart.push(railStart[i-1]+railLens[i-1]);
+  var out=Array(len).fill('');
+  var pos=railStart.slice();
+  for(var i=0;i<len;i++){
+    out[i]=t[pos[indices[i]]];
+    pos[indices[i]]++;
+  }
+  set('rail-out',out.join(''));
+}
+</script>
+</body>
+</html>
