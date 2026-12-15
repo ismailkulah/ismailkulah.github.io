@@ -1,0 +1,62 @@
+---
+const {id,l}=Astro.props
+const t=(a:string,b:string)=>l==='tr'?a:b
+---
+<section class="desk" data-tool={id}>
+<p>{t('Hesaplama tarayıcında yapılır. Girdiler sunucuya gönderilmez.','Runs in your browser. Inputs stay on your device.')}</p>
+{id==='time'&&<><label>Unix <input id="unix" value="1704067200"/></label><select aria-label={t('Birim','Unit')}><option value="s">{t('Saniye','Seconds')}</option><option value="ms">{t('Milisaniye','Milliseconds')}</option></select></>}
+{id==='hash'&&<><label>{t('Dosya','File')} (≤ 64 MiB)<input type="file"/></label><select aria-label="SHA"><option>SHA-256</option><option>SHA-512</option></select><label>{t('Beklenen özet (isteğe bağlı)','Expected digest (optional)')}<input id="expected" autocomplete="off"/></label></>}
+{id==='password'&&<label>{t('Uzunluk','Length')}<input type="number" min="16" max="128" value="24"/></label>}
+{(id==='json'||id==='base64')&&<><label>{t('Metin','Text')}<textarea spellcheck="false" maxlength="100000" autocomplete="off" rows="6"></textarea></label><select aria-label={t('İşlem','Operation')}><option>{id==='json'?t('Biçimlendir','Format'):t('Kodla','Encode')}</option><option>{id==='json'?t('Sıkıştır','Minify'):t('Çöz','Decode')}</option></select></>}
+<button class="btn" id="run">{id==='password'?t('Üret','Generate'):id==='time'?t('Şimdi','Now'):t('Çalıştır','Run')}</button>
+<output aria-live="polite"></output>
+<button id="copy" disabled>{t('Kopyala','Copy')}</button> <button id="clear">{t('Temizle','Clear')}</button>
+<small role="status"></small>
+</section>
+<script>
+import {password,transform} from './tools'
+const box=document.querySelector<HTMLElement>('.desk')
+if(box){
+ const id=box.dataset.tool
+ const t=(a:string,b:string)=>document.documentElement.lang==='tr'?a:b
+ const field=box.querySelector('input,textarea') as HTMLInputElement
+ const mode=box.querySelector('select')
+ const out=box.querySelector('output')!
+ const copy=box.querySelector<HTMLButtonElement>('#copy')!
+ const status=box.querySelector('small')!
+ let version=0
+ function reset(){version++;out.textContent='';copy.disabled=true;status.textContent=''}
+ async function run(){
+ reset()
+ const ticket=version
+ let result=''
+ try{
+ if(id==='time'){
+ if(!/^-?\d{1,16}$/.test(field.value))throw Error()
+ const date=new Date(Number(field.value)*(mode?.value==='s'?1000:1))
+ result=date.toISOString()+'\nİstanbul · '+date.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})
+ }else if(id==='password')result=password(Number(field.value))
+ else if(id==='hash'){
+ const file=field.files?.[0]
+ if(!file||file.size>67108864)throw Error()
+ const expected=box!.querySelector<HTMLInputElement>('#expected')!.value.trim().toLowerCase()
+ const bytes=await crypto.subtle.digest(mode!.value,await file.arrayBuffer())
+ if(ticket!==version)return
+ result=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+ if(expected)status.textContent=expected===result?t('Eşleşti','Match'):t('Eşleşmedi','Mismatch')
+ }else result=transform(field.value,id==='json',mode?.selectedIndex===1)
+ out.textContent=result
+ copy.disabled=!result
+ }catch{if(ticket===version)status.textContent=t('Girdiyi, biçimi ve boyutu kontrol et.','Check input, format and size.')}
+ }
+ box.oninput=()=>id==='time'?run():reset()
+ box.querySelector<HTMLButtonElement>('#run')!.onclick=()=>{
+ if(id==='time')field.value=String(Math.floor(Date.now()/(mode?.value==='s'?1000:1)))
+ run()
+ }
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent||'');status.textContent=t('Kopyalandı','Copied')}catch{status.textContent=t('Elle kopyala','Copy manually')}}
+ box.querySelector<HTMLButtonElement>('#clear')!.onclick=()=>{box.querySelectorAll<HTMLInputElement>('input,textarea').forEach(e=>e.value='');reset()}
+ if(id==='time')run()
+ if(id==='password')addEventListener('pagehide',reset)
+}
+</script>

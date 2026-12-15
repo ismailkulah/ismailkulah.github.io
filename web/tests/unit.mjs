@@ -4,3 +4,12 @@ assert.equal(convert("0"), "1970-01-01T00:00:00.000Z");
 assert.equal(convert("-1"), "1969-12-31T23:59:59.000Z");
 for (const bad of ["", "1.5", "abc", "1704067200000"])
 	assert.equal(convert(bad), null);
+import { password, transform } from "../src/tools.ts";
+assert.throws(() => password(15));
+assert.match(password(128), /^[A-Za-z0-9_-]{128}$/);
+assert.equal(transform(transform("İş 🔐", false, false), false, true), "İş 🔐");
+assert.equal(
+	transform('{"x": 9007199254740993,"y":"a b"}', true, true),
+	'{"x":9007199254740993,"y":"a b"}',
+);
+assert.throws(() => transform("{", true, false));

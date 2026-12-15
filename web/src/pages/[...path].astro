@@ -2,16 +2,19 @@
 import '@fontsource-variable/manrope'
 import '../style.css'
 import {profile as p,labels,routes,apps} from '../data'
+import Tool from '../Tool.astro'
+import {catalog} from '../tools'
 import type {MarkdownInstance} from 'astro'
 export function getStaticPaths(){
  const posts=Object.entries(import.meta.glob<MarkdownInstance<Record<string,string>>>('../posts/*.md',{eager:true})).map(([f,m])=>({slug:'blog/'+f.split('/').pop()!.slice(0,-3),m})).sort((a,b)=>b.m.frontmatter.date.localeCompare(a.m.frontmatter.date))
- return (['tr','en'] as const).flatMap(l=>[...routes,...posts.map(x=>x.slug)].map((slug,i)=>({params:{path:((l==='en'?'en/':'')+slug).replace(/\/$/,'')||undefined},props:{l,i,slug,posts}})))
+ return (['tr','en'] as const).flatMap(l=>[...routes,...catalog.slice(1).map(a=>'apps/'+a[0]),...posts.map(x=>x.slug)].map((slug,i)=>({params:{path:((l==='en'?'en/':'')+slug).replace(/\/$/,'')||undefined},props:{l,i,slug,posts}})))
 }
 const {l,i,slug,posts}=Astro.props
 const t=(tr:string,en:string)=>l==='tr'?tr:en
 const base=t('/','/en/'), url=(s:string)=>base+(s?s+'/':''), link=(n:number)=>url(routes[n])
 const names=labels[l],post=posts.find(x=>x.slug===slug)?.m, Content=post?.Content
-const title=post?.frontmatter[l]||names[i]
+const tool=catalog.find(a=>'apps/'+a[0]===slug)
+const title=tool?.[l==='tr'?2:3]||post?.frontmatter[l]||names[i]
 const intro=t('Yazılım projelerimi, siber güvenlik notlarımı ve günlük işler için geliştirdiğim araçları burada paylaşıyorum.','I share software projects, cybersecurity notes and tools for everyday tasks here.')
 const alt=t('/en/','/')+(slug?slug+'/':'')
 const app=apps[0]
@@ -19,7 +22,7 @@ const contacts=[['GitHub',p.github],['LinkedIn',p.linkedin],['E-mail',p.email?'m
 ---
 <!doctype html><html lang={l}><head>
 <link rel="icon" href="/icon.svg"/><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'"/>
 <title>{title} · {p.name}</title><meta name="description" content={title+' · '+intro}/>
 <link rel="canonical" href={Astro.url}/><link rel="alternate" hreflang={l} href={Astro.url}/><link rel="alternate" hreflang={t('en','tr')} href={new URL(alt,Astro.site)}/>
 <meta property="og:title" content={title+' · '+p.name}/><meta property="og:image" content={new URL('/card.png',Astro.site)}/><meta property="og:url" content={Astro.url}/>
@@ -29,27 +32,21 @@ const contacts=[['GitHub',p.github],['LinkedIn',p.linkedin],['E-mail',p.email?'m
 <nav>{[1,2,3,4,5,6].map(n=><a aria-current={i===n?'page':undefined} href={link(n)}>{names[n]}</a>)}</nav>
 <a href={alt}>{t('EN','TR')}</a><button id="theme" aria-label={t('Temayı değiştir','Switch theme')}>◐</button><button id="menu" aria-expanded="false" aria-label={t('Menü','Menu')}>☰</button></header>
 <main>
-{i===0?<section class="hero"><div><small>01 / {t('KİŞİSEL ALAN','PERSONAL SPACE')}</small><h1>{p.name}<span>.</span></h1><p>{intro}</p><a class="btn" href={link(2)}>{names[2]} ↗</a> <a class="btn ghost" href={link(7)}>{names[7]} →</a></div>
+{i===0?<section class="hero"><div><small>01 / {t('YAZILIM + SİBER GÜVENLİK','SOFTWARE + SECURITY')}</small><h1>{p.name}<span>.</span></h1><p>{intro}</p><a class="btn" href={link(3)}>{names[3]} ↗</a> <a class="btn ghost" href={link(4)}>{names[4]} →</a></div>
 {p.photo?<img src={p.photo} alt={p.name}/>:<svg viewBox="0 0 410 390" aria-hidden="true">{Array.from({length:49},(_,j)=><ellipse cx="205" cy="195" rx="181" ry={61+j*.8} transform={'rotate('+j*3.65+' 205 195)'} fill="none" stroke="currentColor" stroke-width=".85"/>)}</svg>}</section>:<><small><a href={base}>← {names[0]}</a> / {title}</small><h1>{title}</h1></>}
 {[1,7].includes(i)&&<><h2>{p.name}</h2><p>{intro}</p>{[p[l].career,p[l].education,p[l].certificates,p[l].skills].map((v,j)=>v&&<section><h2>{t(['Deneyim','Eğitim','Sertifikalar','Beceriler'][j],['Experience','Education','Certificates','Skills'][j])}</h2><p>{v}</p></section>)}<p>{t('İlgi alanları','Interests')} · CTF / Web / TypeScript</p>{i===7?<button class="btn" id="print">{t('Yazdır / PDF kaydet','Print / Save PDF')}</button>:<a href={link(7)}>{names[7]} ↗</a>}{p[l].pdf&&<a href={p[l].pdf}>PDF ↓</a>}</>}
-{[0,2,3,5].includes(i)&&<section>{!i&&<h2>{names[2]}</h2>}{i===2&&<select aria-label={t('Kategori','Category')}><option>{t('Tümü','All')}</option><option>UTC</option><option>Web</option></select>}
+{[0,3,5].includes(i)&&<section><div class="head"><h2>{i===3?t('Araç kutusu','Toolbox'):t('Seçili araçlar','Selected tools')}</h2>{i!==3&&<a href={link(3)}>{t('Tümü','All')} ↗</a>}</div><div class="cards">{catalog.slice(0,i===3?5:3).map(a=><a class="tile" href={url('apps/'+a[0])}><small>{a[1]}</small><strong>{a[l==='tr'?2:3]} ↗</strong><div>{a[l==='tr'?4:5]}</div></a>)}</div></section>}
+{i===2&&<section>{!i&&<h2>{names[2]}</h2>}{i===2&&<select aria-label={t('Kategori','Category')}><option>{t('Tümü','All')}</option><option>UTC</option><option>Web</option></select>}
 <a class="row" data-category="UTC" href={link(i===2?9:8)}><small>UTC</small><strong>{app[l]}</strong> ↗</a>
 {[0,2].includes(i)&&<a class="row" data-category="Web" href={link(3)}><small>Web</small><strong>{names[3]}</strong> ↗</a>}</section>}
 {i===9&&<><p>{app[l]} · {app.tech} · {t('Çalışır durumda','Available')}</p><a class="btn" href={link(8)}>{t('Aracı aç','Open tool')} ↗</a></>}
-{i===8&&<section><label>Unix ({t('saniye','seconds')}) <input id="unix" value="1704067200"/></label><p><output aria-live="polite"></output></p></section>}
+{tool&&<><Tool id={tool[0]} l={l}/><a href={link(3)}>← {names[3]}</a></>}
 {Content&&<article><Content/></article>}
 {[0,4,5].includes(i)||post?<section><h2>{post?t('İlgili yazılar','Related posts'):t('Son yazılar','Latest notes')}</h2>{i===4&&<label>{t('Ara','Search')} <input type="search"/> <output>{posts.length}</output></label>}
 {posts.filter(x=>x.slug!==slug).map(({m,slug:s})=><a class="row" data-search={m.frontmatter[l]+' '+m.frontmatter.tag+' '+m.rawContent()} href={url(s)}><small>{m.frontmatter.tag}</small><strong>{m.frontmatter[l]}</strong><small>{Math.ceil(m.rawContent().split(/\s+/).length/200)} {t('dk','min')}</small> ↗</a>)}</section>:null}
-{[0,6].includes(i)&&<section>{!i&&<h2>{names[6]}</h2>}{contacts.length?contacts.map(([name,u])=><a class="row" href={u}>{name} ↗</a>):<p>{t('Henüz herkese açık bir iletişim adresi yok.','No public contact address yet.')}</p>}</section>}
+{i===6&&<section>{!i&&<h2>{names[6]}</h2>}{contacts.length?contacts.map(([name,u])=><a class="row" href={u}>{name} ↗</a>):<p>{t('Henüz herkese açık bir iletişim adresi yok.','No public contact address yet.')}</p>}</section>}
 </main><footer>{p.name} · 2026 <a href="/rss.xml">RSS ↗</a></footer>
 <script>
-import {convert} from '../data'
-const field=document.querySelector<HTMLInputElement>('#unix')
-if(field){
- const update=()=>document.querySelector('output')!.textContent=convert(field.value)??(document.documentElement.lang==='tr'?'Geçersiz değer':'Invalid value')
- field.oninput=update
- update()
-}
-const filter=document.querySelector('select')
+const filter=document.querySelector<HTMLSelectElement>('select[aria-label=Kategori],select[aria-label=Category]')
 if(filter)filter.onchange=()=>document.querySelectorAll<HTMLElement>('[data-category]').forEach(row=>row.hidden=!!filter.selectedIndex&&row.dataset.category!==filter.value)
 </script></body></html>

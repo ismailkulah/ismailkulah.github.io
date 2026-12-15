@@ -32,6 +32,32 @@ await p.goto(base + "/apps/time/");
 await p.fill("input", "0");
 assert.match(await p.innerText("output"), /1970/);
 const queue = new Set(["/", "/en/", "/404.html"]);
+for (const [id, value, expected] of [
+	["json", '{"n":123}', '"n": 123'],
+	["base64", "abc", "YWJj"],
+	["password", "32", ""],
+	[
+		"hash",
+		"",
+		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+	],
+]) {
+	await p.goto(base + "/apps/" + id + "/");
+	if (id === "hash")
+		await p.setInputFiles("input[type=file]", {
+			name: "abc.txt",
+			mimeType: "text/plain",
+			buffer: Buffer.from("abc"),
+		});
+	else await p.fill(".desk input,.desk textarea", value);
+	await p.click("#run");
+	await p.waitForSelector("#copy:enabled", { timeout: 3000 });
+	const text = await p.textContent("output");
+	if (id === "password") assert.equal(text.length, 32);
+	else assert.ok(text.includes(expected), text);
+	await p.click("#clear");
+	assert.equal(await p.textContent("output"), "");
+}
 for (const path of queue) {
 	const r = await p.goto(base + path);
 	assert.ok(r.ok() || path === "/404.html", path);

@@ -1,3 +1,6 @@
 # 15 Aralık 2026
 Yerel aday sürüm. 25 sayfa derlendi. Astro check, birim testi, mobil bağlantı gezintisi, axe, tema, dil, arama ve Unix dönüşümü geçti. Yerel Chrome Lighthouse ana sayfa performans, erişilebilirlik, iyi uygulamalar ve SEO 100. LCP 0,9 sn. Canlı ölçüm yapılmadı.
 GitHub oturumu, Pages ayarları, secret scanning ve uzak CI doğrulanmadı. Hugo içeriği henüz taşınmadı. Profil ve CV eksik. PDF yazdırma tarayıcı üzerinden. Özel panel kapalı. SECURITY.md açık bağımlılık bulgularını listeler. Ücretli işlem yok. Yerel araçlar ve mevcut GitHub Pages kullanıldı.
+
+## 0.2 yerel önizleme
+33 sayfa, mobil axe ve beş araç için Chrome kontrolleri geçti. Yeni tema için Lighthouse tekrarlanmadı. GitHub hesabı, Pages workflow, HTTPS ve secret scanning sonradan doğrulandı. Önceki Hugo araçlarından zaman, dosya özeti ve parola işlevleri yeniden yazıldı. Diğer eski HTML dosyaları yeni dağıtıma dahil edilmedi. JSON ve Base64 eklendi. Canlı Hugo sürümü değişmedi.

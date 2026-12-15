@@ -222,3 +222,136 @@ html[lang="en"] article [lang="tr"] {
 		background: white;
 	}
 }
+:root {
+	--accent: #5231c8;
+	--bg: #f7f7fc;
+	--fg: #16152a;
+	--line: #dad9e8;
+	--muted: #545367;
+}
+:root[data-theme="dark"] {
+	--accent: #b9a5ff;
+	--bg: #0c0e19;
+	--fg: #f5f5ff;
+	--muted: #bdc0d8;
+	--line: #303349;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--accent: #b9a5ff;
+		--bg: #0c0e19;
+		--fg: #f5f5ff;
+		--muted: #bdc0d8;
+		--line: #303349;
+	}
+}
+body {
+	background-image: radial-gradient(
+		ellipse 48% 410px at 80% 300px,
+		#8366fa22,
+		transparent
+	);
+}
+.hero svg {
+	filter: drop-shadow(0 12px 15px #725df636);
+}
+.hero ellipse:nth-child(3n) {
+	stroke: #4482d4;
+}
+.hero ellipse:nth-child(5n) {
+	stroke: #ba57d6;
+}
+.hero .btn:not(.ghost),
+#run {
+	background: #5538cc;
+	color: white;
+}
+.hero {
+	padding-bottom: 8px;
+}
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+	gap: 16px;
+}
+.head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.tile,
+.desk {
+	border: 1px solid var(--line);
+	border-radius: 22px;
+	padding: clamp(18px, 3vw, 30px);
+	background: linear-gradient(140deg, #897bff0d, transparent);
+}
+.tile {
+	display: grid;
+	gap: 10px;
+	transition:
+		transform 0.22s,
+		border-color 0.22s;
+}
+.tile small {
+	background: #8779fa19;
+	border-radius: 13px;
+	padding: 14px;
+	width: fit-content;
+	margin-bottom: 16px;
+	font-weight: bold;
+}
+.tile div {
+	font-size: 0.93rem;
+	color: var(--muted);
+}
+.tile:hover {
+	transform: translateY(-4px);
+	border-color: var(--accent);
+}
+.desk {
+	max-width: 760px;
+	margin: auto auto 36px;
+}
+.desk label,
+.desk output,
+.desk small {
+	display: block;
+	margin: 18px 0;
+}
+.desk input,
+textarea,
+.desk output {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	margin-top: 10px;
+	padding: 16px;
+	background: var(--bg);
+	color: var(--fg);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	font: 1rem / 1.6 monospace;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+.desk output {
+	max-height: 45vh;
+	overflow: auto;
+}
+.desk select {
+	margin-right: 10px;
+}
+button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tile {
+		transition: none;
+	}
+	.tile:hover {
+		transform: none;
+	}
+}
