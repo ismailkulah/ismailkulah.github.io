@@ -1,4 +1,5 @@
 ---
+import {extra} from './extra'
 const {id,l}=Astro.props
 const t=(a:string,b:string)=>l==='tr'?a:b
 ---
@@ -8,12 +9,14 @@ const t=(a:string,b:string)=>l==='tr'?a:b
 {id==='hash'&&<><label>{t('Dosya','File')} (≤ 64 MiB)<input type="file"/></label><select aria-label="SHA"><option>SHA-256</option><option>SHA-512</option></select><label>{t('Beklenen özet (isteğe bağlı)','Expected digest (optional)')}<input id="expected" autocomplete="off"/></label></>}
 {id==='password'&&<label>{t('Uzunluk','Length')}<input type="number" min="16" max="128" value="24"/></label>}
 {(id==='json'||id==='base64')&&<><label>{t('Metin','Text')}<textarea spellcheck="false" maxlength="100000" autocomplete="off" rows="6"></textarea></label><select aria-label={t('İşlem','Operation')}><option>{id==='json'?t('Biçimlendir','Format'):t('Kodla','Encode')}</option><option>{id==='json'?t('Sıkıştır','Minify'):t('Çöz','Decode')}</option></select></>}
+{extra.some(a=>a[0]===id)&&<><p>{extra.find(a=>a[0]===id)?.[l==='tr'?4:5]}</p>{id==='signature'?<label>{t('Dosya','File')}<input type="file"/></label>:id!=='uuid'&&<label>{t('Metin','Text')}<textarea rows="6" maxlength="100000" autocomplete="off" spellcheck="false"></textarea></label>}{['hex','url'].includes(id)&&<select aria-label={t('İşlem','Operation')}><option>{t('Kodla','Encode')}</option><option>{t('Çöz','Decode')}</option></select>}</>}
 <button class="btn" id="run">{id==='password'?t('Üret','Generate'):id==='time'?t('Şimdi','Now'):t('Çalıştır','Run')}</button>
 <output aria-live="polite"></output>
 <button id="copy" disabled>{t('Kopyala','Copy')}</button> <button id="clear">{t('Temizle','Clear')}</button>
 <small role="status"></small>
 </section>
 <script>
+import {processInput,signature,extra} from './extra'
 import {password,transform} from './tools'
 const box=document.querySelector<HTMLElement>('.desk')
 if(box){
@@ -44,7 +47,10 @@ if(box){
  if(ticket!==version)return
  result=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
  if(expected)status.textContent=expected===result?t('Eşleşti','Match'):t('Eşleşmedi','Mismatch')
- }else result=transform(field.value,id==='json',mode?.selectedIndex===1)
+  }else if(id==='signature')result=await signature(field.files![0],t('tr','en')==='tr')
+ else if(extra.some(a=>a[0]===id))result=await processInput(id!,field?.value||'',mode?.selectedIndex===1,t('tr','en')==='tr')
+ else result=transform(field.value,id==='json',mode?.selectedIndex===1)
+ if(ticket!==version)return
  out.textContent=result
  copy.disabled=!result
  }catch{if(ticket===version)status.textContent=t('Girdiyi, biçimi ve boyutu kontrol et.','Check input, format and size.')}

@@ -4,3 +4,4 @@ GitHub oturumu, Pages ayarları, secret scanning ve uzak CI doğrulanmadı. Hugo
 
 ## 0.2 yerel önizleme
 33 sayfa, mobil axe ve beş araç için Chrome kontrolleri geçti. Yeni tema için Lighthouse tekrarlanmadı. GitHub hesabı, Pages workflow, HTTPS ve secret scanning sonradan doğrulandı. Önceki Hugo araçlarından zaman, dosya özeti ve parola işlevleri yeniden yazıldı. Diğer eski HTML dosyaları yeni dağıtıma dahil edilmedi. JSON ve Base64 eklendi. Canlı Hugo sürümü değişmedi.
+1.0 adayı. 53 sayfa mobil axe taramasından geçti. 15 araç için örnek testler var. Hugo yayını .github/hugo.yml.disabled konumunda arşivlendi. Platform main üzerinde elle yayınlanır.

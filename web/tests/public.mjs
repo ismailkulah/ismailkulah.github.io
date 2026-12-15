@@ -12,9 +12,23 @@ const routes = [
 	"lab/",
 	"contact/",
 	"cv/",
-	...["time", "hash", "password", "json", "base64"].map(
-		(id) => "apps/" + id + "/",
-	),
+	...[
+		"time",
+		"hash",
+		"password",
+		"json",
+		"base64",
+		"hex",
+		"url",
+		"defang",
+		"digest",
+		"privacy",
+		"unicode",
+		"frequency",
+		"redact",
+		"signature",
+		"uuid",
+	].map((id) => "apps/" + id + "/"),
 ];
 const allowed = new Set([
 	"404.html",

@@ -355,3 +355,4 @@ button:disabled {
 		transform: none;
 	}
 }
+.tile[hidden]{display:none}.cards{margin-top:20px}

@@ -1,3 +1,4 @@
+import { extra } from "./extra.ts";
 export const catalog = [
 	[
 		"time",
@@ -39,6 +40,7 @@ export const catalog = [
 		"UTF-8 metin kodla ve çöz",
 		"Encode and decode UTF-8 text",
 	],
+	...extra,
 ] as const;
 export function password(size: number) {
 	if (!Number.isInteger(size) || size < 16 || size > 128) throw Error();

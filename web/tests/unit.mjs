@@ -13,3 +13,27 @@ assert.equal(
 	'{"x":9007199254740993,"y":"a b"}',
 );
 assert.throws(() => transform("{", true, false));
+import { processInput, signature } from "../src/extra.ts";
+for (const [id, input, expected] of [
+	["hex", "İ", "c4b0"],
+	["url", "a b", "a%20b"],
+	["defang", "https://example.org", "hxxps://example[.]org"],
+	["frequency", "a\nb\na", "2 × a"],
+	["unicode", "\u200B", "U+200B"],
+	["redact", "a@example.org 127.0.0.1", "[EMAIL] [IP]"],
+	["digest", "abc", "ba7816bf"],
+	[
+		"privacy",
+		"https://example.org/?utm_source=x&a=b",
+		"https://example.org/?a=b",
+	],
+])
+	assert.ok(
+		(await processInput(id, input, false, true)).includes(expected),
+		id,
+	);
+assert.equal(
+	new Set((await processInput("uuid", "", false, true)).split("\n")).size,
+	10,
+);
+assert.match(await signature(new File(["%PDF-"], "a"), true), /^PDF/);
