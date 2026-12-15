@@ -1,0 +1,2 @@
+# Geliştirme
+Statik yapıyı, iki dili, sistem temasını ve klavye erişimini koru. Renkleri style.css üzerinden yönet. Özel veriyi, sırları ve oturum kodunu depoya koyma. Ücret, kişisel veri yayını ve canlı değişiklik için açık onay al. Ayrı dal ve doğrulanmış yedek kullan. npm run check, npm test, npm run build, npm audit ve önizleme üzerinde node tests/browser.mjs çalıştır. Değişiklikleri PROJECT_STATUS.md ve CHANGELOG.md içine kaydet.

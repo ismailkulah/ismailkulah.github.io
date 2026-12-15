@@ -1,0 +1,3 @@
+# Yayın
+Mevcut hugo.yml main push ile yayınlar. Geçiş onayından önce main dalına birleştirmeyin. Eski blog ve araç URL listesini karşılaştırın. Taşınacak içerikleri inceleyin. Onayla aynı geçişte Hugo otomatik tetikleyicisini devre dışı bırakın. Pages kaynağını Actions olarak doğrulayın. Platform iş akışını main dalından elle başlatın. Ana sayfa, RSS, EN ve 404 yanıtlarını doğrulayın.
+İleride SITE_URL değişkenini derleme ortamında ayarlayın. Alan adını doğrulayın, DNS kayıtlarını hedef sağlayıcıya göre güncelleyin, HTTPS sertifikasını test edin. Eski adres yönlendirmelerini ve canonical etiketlerini kontrol edin.

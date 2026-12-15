@@ -1,0 +1,2 @@
+# Geri dönüş
+Yerel ~/Projects/pages-20261215.bundle dosyasını git bundle verify ile kontrol edin. Boş bir hedefe git clone -b main ~/Projects/pages-20261215.bundle restore komutuyla açın. git rev-parse HEAD çıktısı c821f6c ile başlamalı. Pages ayarları ve sırlar Git yedeğinde bulunmaz. Yayın geri alınacaksa geçiş commitini git revert ile ayrı dalda tersine çevirip Hugo çıktısını inceleyin ve onaydan sonra yayınlayın.
