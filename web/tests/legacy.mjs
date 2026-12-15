@@ -1,5 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 const aliases = {
+	phishguard: "phishing",
+	"phishing-analyzer": "phishing",
 	"timestamp-converter": "time",
 	"password-generator": "password",
 	"file-hash-checker": "hash",
@@ -8,7 +10,7 @@ const aliases = {
 	"log-analyzer": "frequency",
 };
 const names =
-	"crypto-lab crypto-lab-v2 ctf-flag-finder hash-identifier image-metadata-analyzer ip-lookup jwt-decoder mac-lookup mitre-attack-lookup phishguard phishing-analyzer redteam-toolkit regex-tester reverse-shell-gen security-headers subdomain-finder timeline-explorer universal-log-parser".split(
+	"crypto-lab crypto-lab-v2 ctf-flag-finder hash-identifier image-metadata-analyzer ip-lookup jwt-decoder mac-lookup mitre-attack-lookup redteam-toolkit regex-tester reverse-shell-gen security-headers subdomain-finder timeline-explorer universal-log-parser".split(
 		" ",
 	);
 function redirect(path, target) {

@@ -1,6 +1,14 @@
 import { extra } from "./extra.ts";
 export const catalog = [
 	[
+		"phishing",
+		"EML",
+		"Phishing analizi",
+		"Phishing analysis",
+		"E-posta, başlık ve ek raporu",
+		"Email, header and attachment report",
+	],
+	[
 		"time",
 		"UTC",
 		"Zaman dönüştürücü",

@@ -1,4 +1,5 @@
 ---
+import Mail from '../Mail.astro'
 import '@fontsource-variable/manrope'
 import '../style.css'
 import {profile as p,labels,routes,apps} from '../data'
@@ -7,7 +8,7 @@ import {catalog} from '../tools'
 import type {MarkdownInstance} from 'astro'
 export function getStaticPaths(){
  const posts=Object.entries(import.meta.glob<MarkdownInstance<Record<string,string>>>('../posts/*.md',{eager:true})).map(([f,m])=>({slug:'blog/'+f.split('/').pop()!.slice(0,-3),m})).sort((a,b)=>b.m.frontmatter.date.localeCompare(a.m.frontmatter.date))
- return (['tr','en'] as const).flatMap(l=>[...routes,...catalog.slice(1).map(a=>'apps/'+a[0]),...posts.map(x=>x.slug)].map((slug,i)=>({params:{path:((l==='en'?'en/':'')+slug).replace(/\/$/,'')||undefined},props:{l,i,slug,posts}})))
+ return (['tr','en'] as const).flatMap(l=>[...routes,...catalog.filter(a=>a[0]!=="time").map(a=>'apps/'+a[0]),...posts.map(x=>x.slug)].map((slug,i)=>({params:{path:((l==='en'?'en/':'')+slug).replace(/\/$/,'')||undefined},props:{l,i,slug,posts}})))
 }
 const {l,i,slug,posts}=Astro.props
 const t=(tr:string,en:string)=>l==='tr'?tr:en
@@ -40,7 +41,7 @@ const contacts=[['GitHub',p.github],['LinkedIn',p.linkedin],['E-mail',p.email?'m
 <a class="row" data-category="UTC" href={link(i===2?9:8)}><small>UTC</small><strong>{app[l]}</strong> ↗</a>
 {[0,2].includes(i)&&<a class="row" data-category="Web" href={link(3)}><small>Web</small><strong>{names[3]}</strong> ↗</a>}</section>}
 {i===9&&<><p>{app[l]} · {app.tech} · {t('Çalışır durumda','Available')}</p><a class="btn" href={link(8)}>{t('Aracı aç','Open tool')} ↗</a></>}
-{tool&&<><Tool id={tool[0]} l={l}/><a href={link(3)}>← {names[3]}</a></>}
+{tool&&<>{tool[0]==='phishing'?<Mail l={l}/>:<Tool id={tool[0]} l={l}/>}<a href={link(3)}>← {names[3]}</a></>}
 {Content&&<article><Content/></article>}
 {[0,4,5].includes(i)||post?<section><h2>{post?t('İlgili yazılar','Related posts'):t('Son yazılar','Latest notes')}</h2>{i===4&&<label>{t('Ara','Search')} <input type="search"/> <output>{posts.length}</output></label>}
 {posts.filter(x=>x.slug!==slug).map(({m,slug:s})=><a class="row" data-search={m.frontmatter[l]+' '+m.frontmatter.tag+' '+m.rawContent()} href={url(s)}><small>{m.frontmatter.tag}</small><strong>{m.frontmatter[l]}</strong><small>{Math.ceil(m.rawContent().split(/\s+/).length/200)} {t('dk','min')}</small> ↗</a>)}</section>:null}

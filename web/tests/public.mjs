@@ -14,6 +14,7 @@ const routes = [
 	"cv/",
 	...[
 		"time",
+		"phishing",
 		"hash",
 		"password",
 		"json",
