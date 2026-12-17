@@ -1,3 +1,4 @@
+import { soc } from "../src/soc/catalog.ts";
 import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 const routes = [
@@ -15,6 +16,7 @@ const routes = [
 	...[
 		"time",
 		"phishing",
+		...soc.map((x) => x[0]),
 		"hash",
 		"password",
 		"json",

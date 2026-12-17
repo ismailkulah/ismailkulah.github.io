@@ -1,3 +1,4 @@
+import { soc } from "./soc/catalog.ts";
 import { extra } from "./extra.ts";
 export const catalog = [
 	[
@@ -48,6 +49,7 @@ export const catalog = [
 		"UTF-8 metin kodla ve çöz",
 		"Encode and decode UTF-8 text",
 	],
+	...soc,
 	...extra,
 ] as const;
 export function password(size: number) {

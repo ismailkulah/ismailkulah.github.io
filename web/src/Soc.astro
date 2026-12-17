@@ -1,0 +1,118 @@
+---
+const {tool,l}=Astro.props
+const t=(a:string,b:string)=>l==='tr'?a:b
+---
+<section id="soc" data-id={tool[0]}>
+<small>BLUE TEAM / {tool[1]}</small>
+<h2>{tool[t('4','5')]}</h2>
+<p>{t('Veri cihazında işlenir. UTF-8 metin, en fazla 2 MB ve 20.000 kayıt. JSONL için JSON dizisi de kullanabilirsin.','Runs locally. UTF-8 text up to 2 MB and 20,000 records. JSON arrays also work for JSONL.')}</p>
+<div class="work">
+<label>{t('Dosya seç','Choose file')}<input id="upload" type="file" accept=".txt,.log,.json,.ndjson,.jsonl"/></label>
+<label>{t('Kayıtlar','Records')}<textarea id="records" rows="8" maxlength="2000000" spellcheck="false" autocomplete="off"></textarea></label>
+<button id="go" class="btn">{t('İncele','Analyze')} ↗</button>
+<button id="demo">{t('Örnek yükle','Load example')}</button>
+<button id="clear">{t('Temizle','Clear')}</button>
+<p role="status" id="message"></p>
+</div>
+<div id="results" hidden>
+<h2>{t('Sonuçlar','Results')}</h2>
+<label>{t('Sonuçlarda ara','Filter results')} <input id="filter"/></label>
+<button id="csv">CSV ↓</button><button id="json">JSON ↓</button>
+<p>{t('Dışa aktarma filtrelenen satırları içerir. Paylaşmadan önce özel verileri kontrol et.','Exports include filtered rows. Review sensitive data before sharing.')}</p>
+<div class="scroll" tabindex="0" role="region" aria-label={t('Analiz','Analysis')}><table><thead></thead><tbody></tbody></table></div>
+<button id="prev">{t('Önceki','Previous')}</button><span id="page" aria-live="polite"></span><button id="next">{t('Sonraki','Next')}</button>
+</div></section>
+<script>
+import {samples} from './soc/catalog'
+import {csv,type analyze} from './soc/analyze'
+const el=(s:string)=>document.getElementById(s)!
+const id=el('soc').dataset.id!
+const t=(a:string,b:string)=>document.documentElement.lang==='tr'?a:b
+const text=el('records') as HTMLTextAreaElement
+const upload=el('upload') as HTMLInputElement
+const filter=el('filter') as HTMLInputElement
+const msg=el('message')
+type Report=ReturnType<typeof analyze>
+let data:Report|undefined,rows:Report['rows']=[],page=0,worker:Worker|undefined,timer=0,version=0
+function reset(){
+ version++;clearTimeout(timer);worker?.terminate();data=undefined;rows=[];page=0;filter.value=''
+ el('results').hidden=true;msg.textContent=''
+ document.querySelector('tbody')!.replaceChildren()
+}
+function clear(){reset();text.value='';upload.value=''}
+function render(){
+ const tbody=document.querySelector('tbody')!
+ tbody.replaceChildren()
+ for(const row of rows.slice(page*50,page*50+50)){
+ const r=tbody.insertRow()
+ for(const cell of row)r.insertCell().textContent=String(cell)
+ }
+ el('page').textContent=' '+(rows.length?page+1:0)+' / '+Math.ceil(rows.length/50)+' · '+rows.length+' '
+ ;(el('prev') as HTMLButtonElement).disabled=!page
+ ;(el('next') as HTMLButtonElement).disabled=(page+1)*50>=rows.length
+}
+el('prev').onclick=()=>{page--;render()}
+el('next').onclick=()=>{page++;render()}
+filter.oninput=()=>{
+ const q=filter.value.toLowerCase()
+ rows=data!.rows.filter(r=>r.some(x=>String(x).toLowerCase().includes(q)))
+ page=0;render()
+}
+el('clear').onclick=clear
+window.addEventListener('pagehide',clear)
+text.oninput=()=>{reset();upload.value=''}
+el('demo').onclick=()=>{clear();text.value=samples[id]}
+upload.onchange=async()=>{
+ reset();text.value=''
+ const ticket=version,f=upload.files?.[0]
+ if(!f)return
+ try{
+ if(f.size>2000000)throw Error()
+ const s=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+ if(ticket===version)text.value=s
+ }catch{if(ticket===version)msg.textContent=t('UTF-8 dosya seç, en fazla 2 MB.','Choose UTF-8 up to 2 MB.')}
+}
+el('go').onclick=()=>{
+ reset()
+ if(!text.value.trim()||new Blob([text.value]).size>2000000){msg.textContent=t('1–2.000.000 bayt veri gerekli.','Enter 1–2,000,000 bytes.');return}
+ const ticket=version
+ const fail=()=>{if(ticket===version){reset();msg.textContent=t('Biçimi kontrol et veya daha küçük bir parça dene.','Check the format or try a smaller batch.')}}
+ msg.textContent=t('İşleniyor…','Working…')
+ worker=new Worker(new URL('./soc/worker.ts',import.meta.url),{type:'module'})
+ worker.onerror=fail
+ timer=window.setTimeout(fail,10000)
+ worker.onmessage=e=>{
+ if(ticket!==version)return
+ if(!e.data)return fail()
+ clearTimeout(timer);worker?.terminate()
+ const report:Report=e.data
+ data=report;rows=report.rows
+ msg.textContent=report.total+t(' kayıt · ',' records · ')+rows.length+t(' sonuç · ',' results · ')+report.skipped.length+t(' atlanan',' skipped')+(report.skipped.length?' ('+report.skipped.slice(0,30).join(', ')+(report.skipped.length>30?'…':'')+')':'')
+ el('results').hidden=false
+ const head=document.querySelector('thead')!
+ head.replaceChildren()
+ const r=head.insertRow()
+ for(const k of report.columns){const th=document.createElement('th');th.textContent=k;r.append(th)}
+ render()
+ }
+ worker.postMessage({id,text:text.value,tr:document.documentElement.lang==='tr'})
+}
+for(const format of ['csv','json'])el(format).onclick=()=>{
+ if(!data)return
+ const payload=format==='csv'?'\ufeff'+csv([data.columns,...rows]):JSON.stringify({tool:id,generated:new Date().toISOString(),...data,rows},null,2)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([payload],{type:format==='csv'?'text/csv':'application/json'}))
+ a.download=id+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+</script>
+<style>
+.work{padding:clamp(15px,3vw,32px);border-radius:22px;border:1px solid var(--line);background:#926fff09}
+label{display:block;margin:14px 0}
+input{display:block;box-sizing:border-box;width:min(100%,480px);margin-top:8px}
+button{margin:5px 5px 5px 0}
+.scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:16px;margin:20px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font:14px/1.55 monospace}
+table :global(td),table :global(th){padding:14px;border-bottom:1px solid var(--line);min-width:90px;max-width:430px;overflow-wrap:anywhere;white-space:pre-wrap}
+table :global(th){background:var(--bg);color:var(--accent);position:sticky;top:0}
+#message{overflow-wrap:anywhere}
+</style>

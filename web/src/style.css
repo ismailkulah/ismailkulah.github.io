@@ -356,3 +356,4 @@ button:disabled {
 	}
 }
 .tile[hidden]{display:none}.cards{margin-top:20px}
+.groups{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}.groups [aria-pressed=true]{background:var(--fg);color:var(--bg)}

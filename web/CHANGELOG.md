@@ -2,3 +2,5 @@
 İki dil, temalar, Markdown, RSS, zaman aracı ve yerel testler eklendi.
 ## 1.0 — 15 araç, katalog araması, eski araç adresleri için yönlendirmeler ve Pages geçişi
 ## 1.1 — Yerel EML ve başlık incelemesi, ek özetleri, JSON ve yazdırılabilir rapor.
+## 1.2 — 2026-12-17
+20 SOC ve olay müdahalesi aracı, kategori filtreleri, CSV ve JSON çıktıları eklendi.
