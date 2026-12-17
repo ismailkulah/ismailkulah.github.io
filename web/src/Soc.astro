@@ -1,21 +1,24 @@
 ---
+import {forensic} from './soc/catalog'
 const {tool,l}=Astro.props
+const binary=forensic.some(x=>x[0]===tool[0])
 const t=(a:string,b:string)=>l==='tr'?a:b
 ---
-<section id="soc" data-id={tool[0]}>
+<section id="soc" data-id={tool[0]} data-binary={String(binary)}>
 <small>BLUE TEAM / {tool[1]}</small>
 <h2>{tool[t('4','5')]}</h2>
-<p>{t('Veri cihazında işlenir. UTF-8 metin, en fazla 2 MB ve 20.000 kayıt. JSONL için JSON dizisi de kullanabilirsin.','Runs locally. UTF-8 text up to 2 MB and 20,000 records. JSON arrays also work for JSONL.')}</p>
+{binary?<p>{t('Yerel inceleme · 32 MiB, 50.000 sonuç, PCAP için 100.000 paket sınırı. Bulgular tek başına zararlı yazılım kanıtı değildir.','Local inspection · 32 MiB, 50,000 rows, 100,000 PCAP packets. Findings alone do not establish malware.')}</p>:<p>{t('Veri cihazında işlenir. UTF-8 metin, en fazla 2 MB ve 20.000 kayıt. JSONL için JSON dizisi de kullanabilirsin.','Runs locally. UTF-8 text up to 2 MB and 20,000 records. JSON arrays also work for JSONL.')}</p>}
 <div class="work">
-<label>{t('Dosya seç','Choose file')}<input id="upload" type="file" accept=".txt,.log,.json,.ndjson,.jsonl"/></label>
-<label>{t('Kayıtlar','Records')}<textarea id="records" rows="8" maxlength="2000000" spellcheck="false" autocomplete="off"></textarea></label>
+<label>{t('Dosya seç','Choose file')}<input id="upload" type="file" accept={binary?undefined:".txt,.log,.json,.ndjson,.jsonl"}/></label>
+{tool[0]==='timeline'&&<select id="mode" aria-label="Timeline"><option value="timeline">UTC</option><option value="gaps">{t('Kayıt boşlukları','Gaps')}</option><option value="burst">{t('Dakika yoğunluğu','Events per minute')}</option></select>}
+<label hidden={binary}>{t('Kayıtlar','Records')}<textarea id="records" rows="8" maxlength="2000000" spellcheck="false" autocomplete="off"></textarea></label>
 <button id="go" class="btn">{t('İncele','Analyze')} ↗</button>
 <button id="demo">{t('Örnek yükle','Load example')}</button>
 <button id="clear">{t('Temizle','Clear')}</button>
 <p role="status" id="message"></p>
 </div>
 <div id="results" hidden>
-<h2>{t('Sonuçlar','Results')}</h2>
+<pre id="evidence"></pre><h2>{t('Sonuçlar','Results')}</h2>
 <label>{t('Sonuçlarda ara','Filter results')} <input id="filter"/></label>
 <button id="csv">CSV ↓</button><button id="json">JSON ↓</button>
 <p>{t('Dışa aktarma filtrelenen satırları içerir. Paylaşmadan önce özel verileri kontrol et.','Exports include filtered rows. Review sensitive data before sharing.')}</p>
@@ -28,6 +31,9 @@ import {csv,type analyze} from './soc/analyze'
 const el=(s:string)=>document.getElementById(s)!
 const id=el('soc').dataset.id!
 const t=(a:string,b:string)=>document.documentElement.lang==='tr'?a:b
+const binary=el("soc").dataset.binary==="true"
+let demo=false
+const mode=el("mode") as HTMLSelectElement|null
 const text=el('records') as HTMLTextAreaElement
 const upload=el('upload') as HTMLInputElement
 const filter=el('filter') as HTMLInputElement
@@ -36,10 +42,11 @@ type Report=ReturnType<typeof analyze>
 let data:Report|undefined,rows:Report['rows']=[],page=0,worker:Worker|undefined,timer=0,version=0
 function reset(){
  version++;clearTimeout(timer);worker?.terminate();data=undefined;rows=[];page=0;filter.value=''
- el('results').hidden=true;msg.textContent=''
+ el('evidence').textContent='';el('results').hidden=true;msg.textContent=''
  document.querySelector('tbody')!.replaceChildren()
 }
-function clear(){reset();text.value='';upload.value=''}
+if(mode)mode.onchange=reset
+function clear(){demo=false;reset();text.value='';upload.value=''}
 function render(){
  const tbody=document.querySelector('tbody')!
  tbody.replaceChildren()
@@ -61,9 +68,10 @@ filter.oninput=()=>{
 el('clear').onclick=clear
 window.addEventListener('pagehide',clear)
 text.oninput=()=>{reset();upload.value=''}
-el('demo').onclick=()=>{clear();text.value=samples[id]}
+el('demo').onclick=()=>{clear();if(binary){demo=true;msg.textContent=t('Sentetik örnek hazır','Synthetic sample ready')}else text.value=samples[id]}
 upload.onchange=async()=>{
- reset();text.value=''
+ demo=false;reset();text.value=''
+ if(binary)return
  const ticket=version,f=upload.files?.[0]
  if(!f)return
  try{
@@ -74,7 +82,8 @@ upload.onchange=async()=>{
 }
 el('go').onclick=()=>{
  reset()
- if(!text.value.trim()||new Blob([text.value]).size>2000000){msg.textContent=t('1–2.000.000 bayt veri gerekli.','Enter 1–2,000,000 bytes.');return}
+ if(binary){if(!demo&&(!upload.files?.[0]||upload.files[0].size>33554432)){msg.textContent=t('En fazla 32 MiB dosya seç.','Select a file up to 32 MiB.');return}}
+ else if(!text.value.trim()||new Blob([text.value]).size>2000000){msg.textContent=t('1–2.000.000 bayt veri gerekli.','Enter 1–2,000,000 bytes.');return}
  const ticket=version
  const fail=()=>{if(ticket===version){reset();msg.textContent=t('Biçimi kontrol et veya daha küçük bir parça dene.','Check the format or try a smaller batch.')}}
  msg.textContent=t('İşleniyor…','Working…')
@@ -87,6 +96,7 @@ el('go').onclick=()=>{
  clearTimeout(timer);worker?.terminate()
  const report:Report=e.data
  data=report;rows=report.rows
+ el('evidence').textContent=binary?(demo?t('Sentetik örnek','Synthetic sample'):upload.files![0].name)+' · '+e.data.bytes+' B\nSHA-256 '+e.data.sha256:''
  msg.textContent=report.total+t(' kayıt · ',' records · ')+rows.length+t(' sonuç · ',' results · ')+report.skipped.length+t(' atlanan',' skipped')+(report.skipped.length?' ('+report.skipped.slice(0,30).join(', ')+(report.skipped.length>30?'…':'')+')':'')
  el('results').hidden=false
  const head=document.querySelector('thead')!
@@ -95,17 +105,18 @@ el('go').onclick=()=>{
  for(const k of report.columns){const th=document.createElement('th');th.textContent=k;r.append(th)}
  render()
  }
- worker.postMessage({id,text:text.value,tr:document.documentElement.lang==='tr'})
+ worker.postMessage({binary,file:upload.files?.[0],id:mode?.value||id,text:text.value,tr:document.documentElement.lang==='tr'})
 }
 for(const format of ['csv','json'])el(format).onclick=()=>{
  if(!data)return
- const payload=format==='csv'?'\ufeff'+csv([data.columns,...rows]):JSON.stringify({tool:id,generated:new Date().toISOString(),...data,rows},null,2)
+ const payload=format==='csv'?'\ufeff'+csv([data.columns,...rows]):JSON.stringify({tool:mode?.value||id,sample:demo,generated:new Date().toISOString(),...data,rows},null,2)
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([payload],{type:format==='csv'?'text/csv':'application/json'}))
  a.download=id+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 </script>
 <style>
+label[hidden],#evidence:empty{display:none}#evidence{overflow-wrap:anywhere;white-space:pre-wrap}
 .work{padding:clamp(15px,3vw,32px);border-radius:22px;border:1px solid var(--line);background:#926fff09}
 label{display:block;margin:14px 0}
 input{display:block;box-sizing:border-box;width:min(100%,480px);margin-top:8px}

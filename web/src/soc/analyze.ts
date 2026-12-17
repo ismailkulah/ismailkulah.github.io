@@ -81,7 +81,7 @@ export function analyze(id: string, input: string, tr = true) {
 		rows.sort((a, b) => Number(b.at(-2)) - Number(a.at(-2)));
 		return done(...columns, count, line);
 	}
-	if (["ioc", "hashlist", "ip-scope", "match"].includes(id)) {
+	if (["ioc", "ip-scope", "match"].includes(id)) {
 		const watch = new Set(
 			id === "match"
 				? lines
@@ -100,36 +100,12 @@ export function analyze(id: string, input: string, tr = true) {
 			for (const [kind, v] of indicators(s)) {
 				if (
 					(id === "match" && !watch.has(v)) ||
-					(id === "hashlist" && !["MD5", "SHA-1", "SHA-256"].includes(kind)) ||
 					(id === "ip-scope" && kind !== "IPv4")
 				)
 					continue;
 				group([id === "ip-scope" ? scope(v) : kind, v], n);
 			}
 		return counts(type, value);
-	}
-	if (id === "diff") {
-		const lists = input.split(/^---\s*$/m);
-		if (lists.length !== 2) throw Error();
-		const [a, b] = lists.map(
-			(x) =>
-				new Set(
-					x
-						.split("\n")
-						.map((y) => y.trim())
-						.filter(Boolean),
-				),
-		);
-		for (const x of new Set([...a, ...b]))
-			rows.push([
-				!a.has(x)
-					? t("Yeni", "Added")
-					: !b.has(x)
-						? t("Silinen", "Removed")
-						: t("Ortak", "Shared"),
-				x,
-			]);
-		return done(type, value);
 	}
 	if (id === "headers") {
 		const keys = [
@@ -179,7 +155,7 @@ export function analyze(id: string, input: string, tr = true) {
 		}
 		return done("UTC", line, value);
 	}
-	if (["handover", "syslog", "web-log", "ssh-log"].includes(id)) {
+	if (["syslog", "web-log", "ssh-log"].includes(id)) {
 		for (const { n, s } of lines) {
 			const web = s.match(
 				/^(\S+) \S+ \S+ \[[^\]]+\] "(\S+) ([^ ?]+)(?:\?[^ ]*)? [^"]+" (\d{3}) /,
@@ -190,10 +166,6 @@ export function analyze(id: string, input: string, tr = true) {
 			const sys = s.match(
 				/^(\w+ +\d+ \d\d:\d\d:\d\d) (\S+) ([^[: ]+)(?:\[(\d+)\])?: (.*)$/,
 			);
-			const parts = s.split("|").map((v) => {
-				const x = v.trim().replaceAll("[.]", ".").replace(/^hxxp/i, "http");
-				return x.includes("/") || x.includes("@") ? x : x.toLowerCase();
-			});
 			if (id === "web-log" && web) group([web[4], web[2], web[3], web[1]], n);
 			else if (id === "ssh-log" && ssh) {
 				const g = group([ssh[3], ssh[4]], n);
@@ -201,11 +173,6 @@ export function analyze(id: string, input: string, tr = true) {
 				g.distinct.add(ssh[2]);
 			} else if (id === "syslog" && sys)
 				rows.push([...sys.slice(1).map((v) => v || ""), n]);
-			else if (id === "handover" && parts.length === 5)
-				rows.push([
-					/^(closed|kapalı|resolved)$/i.test(parts[3]) ? "✓" : "→",
-					...parts,
-				]);
 			else skipped.push(n);
 		}
 		if (id === "web-log")
@@ -219,21 +186,6 @@ export function analyze(id: string, input: string, tr = true) {
 				value,
 				line,
 			);
-		if (id === "handover") {
-			rows.sort(
-				(a, b) =>
-					String(a[0]).charCodeAt(0) - String(b[0]).charCodeAt(0) ||
-					String(a[2]).localeCompare(String(b[2])),
-			);
-			return done(
-				t("Takip", "Follow-up"),
-				"ID",
-				t("Öncelik", "Priority"),
-				t("Sorumlu", "Owner"),
-				t("Durum", "Status"),
-				t("Sonraki adım", "Next step"),
-			);
-		}
 		for (const g of groups.values())
 			rows.push([
 				...g.key,

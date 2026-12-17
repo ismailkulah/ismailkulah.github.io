@@ -1,4 +1,39 @@
+export const forensic = [
+	[
+		"pcap",
+		"DFIR",
+		"PCAP paket inceleme",
+		"PCAP packet inspection",
+		"Klasik PCAP · Ethernet IPv4, TCP/UDP, VLAN · PCAPNG desteklenmez",
+		"Classic PCAP · Ethernet IPv4, TCP/UDP, VLAN · no PCAPNG",
+	],
+	[
+		"mft",
+		"DFIR",
+		"NTFS MFT zaman analizi",
+		"NTFS MFT timestamps",
+		"Ham 1024 baytlık FILE kayıtları · 512 bayt sektör · $SI ve $FN",
+		"Raw 1024-byte FILE records · 512-byte sectors · $SI and $FN",
+	],
+	[
+		"pe",
+		"DFIR",
+		"PE bölüm analizi",
+		"PE section analysis",
+		"PE32 / PE32+ · izinler, entropi, giriş RVA ve COFF zamanı",
+		"PE32 / PE32+ · permissions, entropy, entry RVA and COFF time",
+	],
+	[
+		"strings",
+		"DFIR",
+		"İkili dosya dizgeleri",
+		"Binary strings",
+		"ASCII ve UTF-16LE içindeki 6+ yazdırılabilir ASCII karakteri ve dosya konumu",
+		"Locate runs of 6+ printable ASCII characters in ASCII and UTF-16LE",
+	],
+] as const;
 export const soc = [
+	...forensic,
 	[
 		"ioc",
 		"IOC",
@@ -15,22 +50,7 @@ export const soc = [
 		"İlk satıra virgülle göstergeleri, altına günlükleri gir",
 		"Comma-separated indicators on line one, logs below",
 	],
-	[
-		"diff",
-		"IOC",
-		"Liste değişimleri",
-		"List comparison",
-		"İki listeyi --- satırıyla ayır. Eklenen, silinen ve ortak değerler",
-		"Separate two lists with --- to see added, removed and shared values",
-	],
-	[
-		"hashlist",
-		"IOC",
-		"Özet envanteri",
-		"Hash inventory",
-		"MD5, SHA-1 ve SHA-256 adaylarını kaynak satırlarıyla grupla",
-		"Group MD5, SHA-1 and SHA-256 candidates by source lines",
-	],
+
 	[
 		"web-log",
 		"LOG",
@@ -71,30 +91,7 @@ export const soc = [
 		"Saat dilimli ISO tarih içeren satırları UTC sırasına koy",
 		"Order lines containing ISO timestamps with offsets in UTC",
 	],
-	[
-		"gaps",
-		"IR",
-		"Kayıt boşlukları",
-		"Logging gaps",
-		"ISO tarihli satırlarda ardışık kayıt aralıklarını büyükten küçüğe sırala",
-		"Rank consecutive intervals in ISO-dated logs by duration",
-	],
-	[
-		"burst",
-		"IR",
-		"Dakikalık olay yoğunluğu",
-		"Activity by minute",
-		"Saat dilimli ISO satırlarında UTC dakika başına olayları say",
-		"Count events per UTC minute in ISO timestamped logs",
-	],
-	[
-		"handover",
-		"IR",
-		"Vardiya devir raporu",
-		"Shift handover",
-		"Vaka | öncelik | sorumlu | durum | sonraki adım. Açık işleri ayır",
-		"Case | priority | owner | status | next step. Separate open tasks",
-	],
+
 	[
 		"auth",
 		"SOC",
@@ -164,9 +161,6 @@ export const samples: Record<string, string> = {
 	ioc: "user@example.org hxxps://example[.]org/test 192.0.2.3 192.0.2.3",
 	match:
 		"192.0.2.3,example.org\nsrc=192.0.2.30\nsrc=192.0.2.3 host=example.org",
-	diff: "alpha\nbeta\n---\nbeta\ngamma",
-	hashlist:
-		"abc 900150983cd24fb0d6963f7d28e17f72\n900150983cd24fb0d6963f7d28e17f72",
 	"web-log":
 		'192.0.2.3 - - [17/Dec/2026:10:11:12 +0000] "GET /login HTTP/1.1" 403 40',
 	"ssh-log":
@@ -175,8 +169,6 @@ export const samples: Record<string, string> = {
 	fields: '{"host":"ws1","pid":21}\n{"host":"ws2","user":"demo"}',
 	timeline:
 		"2026-12-17T11:00:00Z review\n2026-12-17T12:00:00+03:00 alert\n2026-12-17T09:00:20Z assigned",
-	handover:
-		"IR-04 | P2 | Deniz | open | Review DNS\nIR-02 | P3 | Alex | closed | -",
 	auth: [0, 1, 2, 3]
 		.map((n) =>
 			JSON.stringify({
@@ -199,4 +191,3 @@ export const samples: Record<string, string> = {
 	headers:
 		"HTTP/2 200\nContent-Security-Policy: default-src 'self'\nX-Content-Type-Options: nosniff",
 };
-samples.gaps = samples.burst = samples.timeline;

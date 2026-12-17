@@ -7,3 +7,4 @@ GitHub oturumu, Pages ayarları, secret scanning ve uzak CI doğrulanmadı. Hugo
 1.0 adayı. 53 sayfa mobil axe taramasından geçti. 15 araç için örnek testler var. Hugo yayını .github/hugo.yml.disabled konumunda arşivlendi. Platform main üzerinde elle yayınlanır.
 1.1 — 55 sayfa. Sentetik MIME, başlık, ek SHA-256, uzak görsel, JSON ve PDF testleri geçti. Başlıklardaki doğrulama sonuçları bağımsız olarak doğrulanmaz. MSG ve arşiv açma desteklenmiyor.
 1.2 — 36 araç ve 95 sayfa. 20 örnek, dosya içe aktarma ve dışa aktarma Chrome ile kontrol edildi. İşleme tarayıcıda ve en fazla 2 MB, 20.000 kayıt. Windows Security için JSON gerekir. Dört orta düzey npm bulgusu devam ediyor.
+1.3 — 35 araç, 93 sayfa. DFIR girdileri en fazla 32 MiB. Klasik Ethernet IPv4 PCAP ve 1024 baytlık ham MFT desteği sentetik dosyalarla sınandı.

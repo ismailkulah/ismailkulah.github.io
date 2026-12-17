@@ -4,3 +4,4 @@
 ## 1.1 — Yerel EML ve başlık incelemesi, ek özetleri, JSON ve yazdırılabilir rapor.
 ## 1.2 — 2026-12-17
 20 SOC ve olay müdahalesi aracı, kategori filtreleri, CSV ve JSON çıktıları eklendi.
+## 1.3 — PCAP, PE, MFT ve dizge analizi. Vardiya devri ve liste karşılaştırması kaldırıldı. Zaman ve IOC araçları birleştirildi.

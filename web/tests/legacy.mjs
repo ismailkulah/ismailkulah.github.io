@@ -32,3 +32,14 @@ for (const k of [...names, ...Object.keys(aliases)]) {
 	redirect("tools/" + k + ".html", to);
 	redirect("tools/" + k + "/index.html", to);
 }
+for (const [old, id] of Object.entries({
+	hashlist: "ioc",
+	gaps: "timeline",
+	burst: "timeline",
+})) {
+	for (const lang of ["", "en/"])
+		redirect(
+			lang + "apps/" + old + "/index.html",
+			"/" + lang + "apps/" + id + "/",
+		);
+}

@@ -69,9 +69,11 @@ assert.equal(report.links.length, 2);
 assert.deepEqual(requests, []);
 await p.pdf({ path: "reports/mail.pdf" });
 await p.setViewportSize({ width: 375, height: 800 });
-await p
-	.locator("details")
-	.evaluateAll((ds) => ds.forEach((d) => {d.open = true}));
+await p.locator("details").evaluateAll((ds) =>
+	ds.forEach((d) => {
+		d.open = true;
+	}),
+);
 assert.ok(
 	await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 );

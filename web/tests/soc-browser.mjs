@@ -25,11 +25,13 @@ for (const [id] of soc) {
 	await p.click("#clear");
 	assert.equal(await p.inputValue("#records"), "");
 }
-await p.goto(base + "diff/");
+await p.goto(base + "syslog/");
 await p.setInputFiles("#upload", {
 	name: "changes.txt",
 	mimeType: "text/plain",
-	buffer: Buffer.from("old\n---\n=1+1"),
+	buffer: Buffer.from(
+		"Dec 17 10:00:00 host app: old\nDec 17 10:01:00 host app: =1+1",
+	),
 });
 await p.waitForFunction(
 	() => document.querySelector("#records").value.length > 0,
@@ -42,5 +44,15 @@ for (const fmt of ["csv", "json"]) {
 	if (fmt === "csv") assert.ok(content.includes("'=1+1"));
 	else assert.equal(JSON.parse(content).rows.length, 2);
 }
+await p.goto(base + "strings/");
+await p.setInputFiles("#upload", {
+	name: "sample.bin",
+	mimeType: "application/octet-stream",
+	buffer: Buffer.from("forensic-test"),
+});
+await p.click("#go");
+await p.waitForSelector("tbody tr");
+assert.match(await p.innerText("tbody"), /forensic-test/);
+assert.match(await p.innerText("#evidence"), /SHA-256 [a-f0-9]{64}/);
 await browser.close();
 console.log("SOC browser OK");
