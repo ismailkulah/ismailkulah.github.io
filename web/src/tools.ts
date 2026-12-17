@@ -1,3 +1,4 @@
+import { lab } from "./lab/catalog.ts";
 import { soc } from "./soc/catalog.ts";
 import { extra } from "./extra.ts";
 export const catalog = [
@@ -49,6 +50,7 @@ export const catalog = [
 		"UTF-8 metin kodla ve çöz",
 		"Encode and decode UTF-8 text",
 	],
+	...lab,
 	...soc,
 	...extra,
 ] as const;

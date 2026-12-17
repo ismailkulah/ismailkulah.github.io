@@ -5,3 +5,4 @@
 ## 1.2 — 2026-12-17
 20 SOC ve olay müdahalesi aracı, kategori filtreleri, CSV ve JSON çıktıları eklendi.
 ## 1.3 — PCAP, PE, MFT ve dizge analizi. Vardiya devri ve liste karşılaştırması kaldırıldı. Zaman ve IOC araçları birleştirildi.
+## 1.4 — 22 yeni modül. Windows CSV, Zeek, PCAPNG, PE, Sigma, Sysmon ve çoklu dosya korelasyonu.

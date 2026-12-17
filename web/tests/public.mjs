@@ -1,3 +1,4 @@
+import { lab } from "../src/lab/catalog.ts";
 import { soc } from "../src/soc/catalog.ts";
 import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ const routes = [
 	...[
 		"time",
 		"phishing",
+		...lab.map((x) => x[0]),
 		...soc.map((x) => x[0]),
 		"hash",
 		"password",

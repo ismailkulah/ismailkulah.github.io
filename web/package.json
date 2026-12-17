@@ -6,7 +6,7 @@
 		"dev": "astro dev",
 		"build": "astro build && node tests/public.mjs && node tests/legacy.mjs",
 		"check": "astro check",
-		"test": "node --test tests/unit.mjs tests/soc.mjs",
+		"test": "node --test tests/unit.mjs tests/soc.mjs tests/lab.mjs",
 		"preview": "astro preview"
 	},
 	"devDependencies": {
@@ -17,10 +17,12 @@
 		"@fontsource-variable/manrope": "5.3.2",
 		"astro": "7.5.1",
 		"axe-core": "4.14.1",
+		"csv-parse": "7.0.3",
 		"htmlparser2": "12.0.0",
 		"lighthouse": "13.8.0",
 		"playwright": "1.66.0",
 		"postal-mime": "4.2.1",
-		"typescript": "5.9.3"
+		"typescript": "5.9.3",
+		"yaml": "2.9.1"
 	}
 }
