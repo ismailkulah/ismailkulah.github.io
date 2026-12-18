@@ -6,7 +6,7 @@
 		"dev": "astro dev",
 		"build": "astro build && node tests/public.mjs && node tests/legacy.mjs",
 		"check": "astro check",
-		"test": "node --test tests/unit.mjs tests/soc.mjs tests/lab.mjs",
+		"test": "node --test tests/unit.mjs tests/soc.mjs tests/lab.mjs tests/detection.mjs",
 		"preview": "astro preview"
 	},
 	"devDependencies": {

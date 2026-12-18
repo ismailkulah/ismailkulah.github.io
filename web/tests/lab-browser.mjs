@@ -23,7 +23,7 @@ for (const [id] of lab) {
 		await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 		id,
 	);
- assert.ok(await p.locator("#chart button").count(),id)
+	assert.ok(await p.locator("#chart button").count(), id);
 	await p.click("#chart button:first-child");
 	await p.click("#clear");
 	assert.equal(await p.locator("tbody tr").count(), 0);

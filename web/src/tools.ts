@@ -50,7 +50,7 @@ export const catalog = [
 		"UTF-8 metin kodla ve çöz",
 		"Encode and decode UTF-8 text",
 	],
-	...lab,
+	['detection','MITRE','Tespit laboratuvarı','Detection lab','ATT&CK · Sigma · SIEM / EDR','ATT&CK · Sigma · SIEM / EDR'],...lab,
 	...soc,
 	...extra,
 ] as const;

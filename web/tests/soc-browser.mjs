@@ -11,7 +11,7 @@ await p.goto(base);
 await p.click('[data-group="SOC"]');
 assert.equal(
 	await p.locator(".tile:visible").count(),
-	5 + lab.filter((a) => a[1] === "SOC").length,
+	6 + lab.filter((a) => a[1] === "SOC").length,
 );
 await p.fill("input[type=search]", "Windows");
 assert.equal(await p.locator(".tile:visible").count(), 1);

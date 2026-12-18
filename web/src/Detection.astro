@@ -1,0 +1,84 @@
+---
+const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
+---
+<section id="detect">
+<div class="sky"><div><small>ATT&CK® 20.1　/　SIEM + EDR</small>
+<h2>{t('Teknikten alarma','From technique to alert')}</h2>
+<p>{t('Davranışı araştır, kuralı seç ve kendi verinde ölç.','Explore behavior, select a rule and measure on your data.')}</p>
+<div id="stats"></div></div>
+<svg viewBox="0 0 240 240" aria-hidden="true">
+<defs><linearGradient id="beam"><stop stop-color="#4ceab8" stop-opacity="0"/><stop offset="1" stop-color="#4ceab8" stop-opacity=".5"/></linearGradient></defs>
+<g fill="none" stroke="#67d8c6" opacity=".38">{[24,46,70,94,109].map(r=><circle cx="120" cy="120" r={r}/>)}<path d="M10 120h220M120 10v220M43 43l154 154M43 197L197 43"/></g>
+<g class="sweep"><path d="M120 120L43 43A109 109 0 0 1 120 11Z" fill="url(#beam)"/><path stroke="#74ffce" d="M120 120V11"/></g>
+{[[80,68],[153,82],[54,154],[149,174],[183,127]].map(([x,y])=><circle cx={x} cy={y} r="4" fill="#92ffcc"/> )}
+</svg><button id="pause" aria-label={t('Animasyonu duraklat veya oynat','Pause or play animation')}>Ⅱ</button></div>
+<div class="filters">
+<label>{t('Matris','Matrix')}<select id="matrix"><option>Enterprise</option><option>Mobile</option><option>ICS</option></select></label>
+<label>{t('Taktik','Tactic')}<select id="phase"></select></label>
+<label>{t('Teknik, kural veya veri kaynağı','Technique, rule or data source')}<input id="find" placeholder="T1059.001 · PowerShell · Sysmon"/></label>
+<label>{t('Kapsam','Coverage')}<select id="scope"><option>{t('Tümü','All')}</option><option>SigmaHQ</option><option>{t('Hazır sorgu','Query ready')}</option></select></label>
+</div>
+<p id="tactic"></p>
+<div class="layout"><aside><div id="count" role="status"></div><div id="list"></div><button id="more">{t('Daha fazla','Load more')}</button></aside>
+<div id="detail">
+<small id="tid"></small><h2 id="name"></h2><p id="summary"></p>
+<div id="tags"></div><div id="source"></div>
+<details open><summary>{t('Tespit stratejisi ve telemetri','Detection strategy and telemetry')}</summary><div id="analytics"></div></details>
+<details id="library"><summary id="rulecount"></summary><div id="rules"></div></details>
+<section class="studio">
+<small>02 / QUERY STUDIO</small>
+<h2>{t('Sorgu ve alarm tasarımı','Query and alert design')}</h2>
+<div id="vendors"></div><details id="health"><summary>{t('Veri toplama kontrolü','Telemetry availability check')}</summary><p id="healthnote"></p><pre tabindex="0" id="telemetry"></pre></details><p id="coverage"></p>
+<details id="custom"><summary>{t('Kendi Windows süreç koşulunu tanımla','Define a Windows process condition')}</summary>
+<label>{t('Süreç dosya adı','Process filename')}<input id="image" placeholder="example.exe"/></label>
+<label>{t('Komut satırında aranacak metin','Command line substring')}<input id="token" maxlength="80"/></label>
+<button id="apply">{t('Koşulu uygula','Apply condition')}</button><span id="warning" role="status"></span></details>
+<div id="builder">
+<p id="assume"></p><p id="tune"></p>
+<label>{t('Sorgu türü','Query type')}<select id="kind"><option>{t('Ham eşleşmeler','Raw matches')}</option><option>{t('Cihaz başına sayım','Count by device')}</option><option>{t('Eşik / korelasyon','Threshold / correlation')}</option></select></label>
+<button id="copy">{t('Kopyala','Copy')}</button><button id="download">{t('Kural planını indir','Export rule plan')}</button>
+<p id="exception"></p><pre id="code" tabindex="0"></pre>
+<p id="hint"></p>
+<h3>{t('Alarm hacmini ölç','Measure alert volume')}</h3>
+<p>{t('Ham sorgunun tüm eşleşmelerini CSV veya JSON dizisi olarak yükle. Her cihaz ve sabit UTC penceresi için eşik aşılırsa bir alarm sayılır. Her satır bir olaydır. Kırpılmış dışa aktarımlar eksik sonuç verir.','Load all raw query matches as CSV or a JSON array. One alert per device per fixed UTC bucket reaching the threshold. Each row counts once. Truncated exports undercount.')}</p>
+<div class="controls"><label>{t('Pencere (dk)','Window (min)')}<select id="minutes"><option>5</option><option selected>15</option><option>30</option><option>60</option></select></label>
+<label>{t('En az olay','Minimum hits')}<input required id="threshold" type="number" min="1" max="50000" value="2"/></label></div>
+<p id="policy"></p>
+<label>CSV / JSON · 5 MB<input id="matches" type="file" accept=".csv,.json"/></label>
+<button id="demo">{t('Sentetik örnek','Synthetic example')}</button><button id="clear">{t('Temizle','Clear')}</button>
+<div id="result" role="status"></div><div id="bars"></div>
+</div></section></div></div>
+<footer>MITRE ATT&CK® · © 2015–2026 The MITRE Corporation. MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation. <a href="https://attack.mitre.org/resources/terms-of-use/">MITRE terms ↗</a> <a href="https://github.com/SigmaHQ/sigma">SigmaHQ ↗</a> <a href="https://github.com/SigmaHQ/Detection-Rule-License">DRL 1.1 ↗</a></footer>
+</section>
+<script src="./detection/view.ts"></script>
+<style>
+#detect{--mint:#74f2ca;overflow-wrap:anywhere}
+.sky{position:relative;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(18px,4vw,48px);color:#f0f7ff;background:radial-gradient(circle at 84% 50%,#103f45,transparent 35%),linear-gradient(115deg,#151931,#0a1423);border-radius:26px;overflow:hidden}
+.sky p{color:#bac9e0}.sky small,.sky #stats{color:var(--mint);font:14px/1.7 monospace}.sky h2{font-size:clamp(1.7rem,4vw,3rem);margin:20px 0 0}.sky svg{width:24%;min-width:110px}.sweep{transform-origin:center;animation:radar 6s linear infinite}#pause{position:absolute;bottom:10px;right:10px;color:white;border-color:#7394a7;background:#102634}
+@keyframes radar{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}#pause{display:none}}
+.filters,.controls{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+label{display:block;min-width:0;flex:1;font-size:.9rem;font-weight:650}
+.filters label:nth-child(3){flex:2}
+#detect :is(input,select){display:block;width:100%;min-width:0;box-sizing:border-box;margin:7px 0 12px;background:var(--bg);color:var(--fg)}
+.layout{display:grid;grid-template-columns:27% minmax(0,1fr);gap:28px;align-items:start}
+aside{max-height:82vh;overflow:auto;position:sticky;top:10px;border:1px solid var(--line);border-radius:18px;padding:10px}
+#count{padding:10px;color:var(--muted)}
+#detect :global(button){margin:3px;padding:10px 13px;max-width:98%;font-size:.9rem}
+#list :global(button){text-align:left;display:block;width:96%;border-color:transparent;line-height:1.6}
+#detect :global(button[aria-pressed=true]){background:#5137bd;color:white}
+#detect :global(button:hover){border-color:var(--accent)}
+#detail h2{margin:12px 0}
+#detail p,#tactic{font-size:1rem;max-width:none}
+details{border-top:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:750}
+#detect :global(.entry){padding:12px 0;border-bottom:1px solid var(--line);line-height:1.6}
+#detect :global(a){color:var(--accent);text-decoration:underline}
+#tags :global(span){display:inline-block;padding:5px 9px;background:#8779fa18;border-radius:8px;margin:3px;font-size:.84rem}
+#source{margin:15px 0}.studio{background:linear-gradient(145deg,#896bff10,transparent);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,3vw,28px)}
+#code,#telemetry{color:#b6f8e4;background:#10172c;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}
+#result{font-weight:bold;margin:16px 0}
+#bars :global(div){padding:10px;margin:4px;background:linear-gradient(90deg,#6a98d638 var(--w),transparent var(--w));font:14px/1.5 monospace}
+#detect footer{flex-wrap:wrap;padding:16px 0;font-size:.8rem}
+@media(max-width:830px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:240px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters label:nth-child(3){grid-column:span 2}.sky svg{position:absolute;right:-25px;top:0;opacity:.3}.sky div{position:relative;z-index:1;pointer-events:none}}
+</style>

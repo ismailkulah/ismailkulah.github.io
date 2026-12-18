@@ -70,7 +70,9 @@ for (const path of queue) {
 	);
 	for (const h of await p
 		.locator("a")
-		.evaluateAll((a) => a.map((x) => x.pathname)))
+		.evaluateAll((a) =>
+			a.filter((x) => x.origin === location.origin).map((x) => x.pathname),
+		))
 		if (h.endsWith("/")) queue.add(h);
 	await p.evaluate(
 		(await import("node:fs")).readFileSync(
