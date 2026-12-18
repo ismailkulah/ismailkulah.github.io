@@ -1,0 +1,79 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<section id="desk">
+<div class="rail"><small>IK / BLUE TEAM</small><button data-tab="studio">01　Sigma Studio</button><button data-tab="matrix">02　ATT&CK</button><button data-tab="case">03　{t('Vaka','Case')}</button><button data-tab="intel">04　Threat Intel</button><button data-tab="vault">05　{t('Kasa','Vault')}</button><button id="palette">⌘ K　{t('Ara','Search')}</button></div>
+<div class="pane">
+<div id="studio">
+<small>DETECTION ENGINEERING</small><h2>Sigma Studio</h2>
+<label>{t('Kural, teknik veya ürün','Rule, technique or product')}<input id="lookup" placeholder="T1059.001 · Sysmon"/></label>
+<button aria-label="Favorite" id="fav">☆</button><button id="only">{t('Favoriler','Favorites')}</button><button id="sample">{t('Örnek çalıştır','Run sample')}</button>
+<label id="number" for="library"></label><select id="library"></select>
+<p id="origin"></p>
+<label>Sigma YAML<textarea id="yaml" rows="15" spellcheck="false" autocomplete="off"></textarea></label>
+<button id="validate">{t('Kontrol et ve dönüştür','Check and convert')}</button><button id="diff">{t('Farklar','Compare')}</button><button id="save">YAML ↓</button>
+<details><summary>{t('Renkli önizleme','Syntax preview')}</summary><pre id="highlight"></pre></details>
+<pre id="difference" hidden></pre>
+<h3>{t('Olay simülasyonu','Event simulation')}</h3>
+<p>{t('Düz JSONL veya JSON dizisi. Her satır tek olay. Alan adları kuralla aynı olmalı. Etiketler','Flat JSONL or JSON array. Match field names exactly. Labels')} <code>_label = malicious / benign</code></p>
+<input id="eventfile" aria-label="JSONL" type="file" accept=".json,.jsonl,.ndjson"/>
+<textarea aria-label="JSON" id="events" rows="5" spellcheck="false" autocomplete="off"></textarea>
+<button id="run">{t('Test et','Simulate')}</button><button id="wipe">{t('Temizle','Clear')}</button>
+<p id="state" role="status"></p><div id="metrics"></div><pre id="testout" hidden></pre>
+<p>{t('KQL ve SPL filtrelerini aynı alanlara sahip tabloya uygula. Ürün şemasını doğrula.','Apply KQL and SPL filters to a table with matching fields. Verify the product schema.')}</p>
+<a href="../detection/">{t('Altı platform için sorgu taslakları','Six-platform query drafts')} ↗</a>
+<details><summary>SigmaHQ · DRL 1.1</summary><pre id="license"></pre></details>
+</div>
+<div id="matrix" hidden><small>MITRE ATT&CK®</small><h2>{t('Kapsam matrisi','Coverage matrix')}</h2>
+<select id="domain" aria-label="Domain"><option>Enterprise</option><option>Mobile</option><option>ICS</option></select>
+<p>{t('Mor hücreler Sigma kaynak eşleşmesini, gri hücreler katalog boşluğunu gösterir. Kurumda doğrulanmış kapsamı ölçmez.','Purple marks Sigma references. Grey indicates catalog gaps. This does not measure deployed coverage.')}</p>
+<button id="layer">Navigator JSON ↓</button><div id="grid" tabindex="0" role="region" aria-label="ATT&CK"></div>
+<div id="context"></div><button id="rulelink">Sigma Studio →</button></div>
+<div id="case" hidden><small>INCIDENT RESPONSE</small><h2>{t('Vaka incelemesi','Investigation')}</h2>
+<p>{t('EML ve UTF-8 metin günlüklerini birlikte incele. Diğer dosyalarda yalnızca SHA-256 hesaplanır. 30 dosya, toplam 20 MB, metin başına 2 milyon karakter ve 20.000 satır.','Combine EML and UTF-8 logs. Other files are hashed only. Limit 30 files, 20 MB total, 2 million characters and 20,000 lines per text.')}</p>
+<label>{t('Deliller','Evidence')}<input type="file" multiple id="artifacts"/></label>
+<button id="investigate">{t('İlişkilendir','Correlate')}</button><button id="case-demo">{t('Örnek vaka','Demo case')}</button>
+<p>{t('Teknik önerileri yalnızca bağlantı veya ek varlığına dayanır. Olayı doğrulamadan sınıflandırma.','Technique suggestions reflect link or attachment presence only. Confirm before assigning a technique.')}</p><p id="case-state" role="status"></p><div id="case-results"></div>
+<label>{t('Analist notları ve doğrulanan ATT&CK kimlikleri','Analyst notes and confirmed ATT&CK IDs')}<textarea id="notes" rows="5" autocomplete="off"></textarea></label>
+<button id="report">{t('Açık metin raporu','Plaintext report')} JSON ↓</button><button id="printcase">PDF</button><button id="tovault">{t('Kasaya geç','Go to vault')}</button></div>
+<div id="intel" hidden><small>THREAT INTELLIGENCE</small><h2>CISA KEV</h2><p id="release"></p>
+<label>CVE / {t('Üretici / ürün','Vendor / product')}<input id="kev"/></label><div id="vulns"></div>
+<h3>IOC</h3><p>{t('Harici sorgu yalnızca bağlantıya tıkladığında seçilen IP, alan adı veya SHA-256 değerini sağlayıcıya gönderir.','Opening an external link shares the chosen IP, domain or SHA-256 with that provider.')}</p>
+<input id="indicator" aria-label="IOC" placeholder="example.org"/><div id="services"></div></div>
+<div id="vault" hidden><small>LOCAL / AES-256-GCM</small><h2>{t('Şifreli vaka dosyası','Encrypted case file')}</h2>
+<p>{t('Notlar, vaka raporu ve açık YAML kuralı şifrelenir. Ham dosyalar ve test olayları eklenmez. Parolayı kaybedersen kurtarma yoktur.','Encrypt notes, case report and current YAML. Raw files and test events are excluded. Lost passwords cannot be recovered.')}</p>
+<label>{t('Parola · en az 14 karakter','Password · 14 characters minimum')}<input type="password" id="secret" autocomplete="new-password"/></label>
+<button id="seal">{t('Şifrele ve indir','Encrypt and download')}</button>
+<label>IKV1<input id="sealed" type="file" accept=".ikv"/></label>
+<button id="openvault">{t('Aç ve mevcut oturumu değiştir','Open and replace session')}</button><p id="vaultstate" role="status"></p>
+</div>
+<button id="forget">{t('Oturumu temizle','Clear session')}</button>
+</div>
+<small>MITRE ATT&CK® © 2015–2026 The MITRE Corporation · CISA KEV · SigmaHQ DRL 1.1</small></section>
+<script src="./workspace/app.ts"></script>
+<style>
+.pane :global(a){text-decoration:underline;text-underline-offset:3px}
+#desk{display:grid;grid-template-columns:210px minmax(0,1fr);background:#0e1423;color:#edf3ff;border-radius:24px;overflow:hidden;--fg:#edf3ff;--muted:#bbc8dd;--bg:#101725;--line:#34415b;--accent:#82efcb;color-scheme:dark}
+.rail{padding:24px 12px;background:linear-gradient(165deg,#213251,#151c31 450px)}
+.rail small{display:block;margin:12px 8px 28px}
+.rail button{display:block;width:100%;text-align:left;border:0}
+#desk button{margin:4px 4px 6px 0;font-size:.91rem}
+#desk button[aria-pressed=true],#validate,#run,#investigate{background:#8feacb;color:#102733}
+.pane{min-width:0;padding:clamp(16px,3vw,36px);overflow-wrap:anywhere}
+.pane p, .pane label{font-size:.96rem;color:#cedaf0}
+.pane :is(input,select,textarea){width:100%;box-sizing:border-box;margin:9px 0 16px;display:block;background:#0a101c}
+.pane textarea,.pane pre{font:14px/1.65 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px}
+.pane pre{background:#080f1d;border-radius:12px;color:#dae7fc}
+.pane :global(a),.pane :global(strong){color:var(--accent)}
+.pane :global(details){padding:16px 0;border-bottom:1px solid var(--line)}
+.pane :global(summary){cursor:pointer}
+#grid{display:flex;gap:8px;overflow:auto;max-height:520px;margin:20px 0}
+#grid :global(div){flex:0 0 170px}
+#grid :global(b){position:sticky;top:0;background:#212d44;display:block;padding:10px}
+#grid :global(button){width:100%;text-align:left;display:block}
+#grid :global(.mapped){background:#403574}
+#metrics{display:flex;gap:8px;flex-wrap:wrap}
+#metrics :global(span){background:#233650;padding:12px;border-radius:10px}
+@media(max-width:840px){#desk{display:block}.rail{display:flex;overflow:auto;padding:8px}.rail button{white-space:nowrap}.rail small{display:none}}
+@media print{.rail,button,input,main>small,main>h1{display:none!important}#desk{display:block;background:white;color:black}.pane pre{max-height:none;overflow:visible}.pane :global(*){color:black!important;background:white!important}}
+</style>

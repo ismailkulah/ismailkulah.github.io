@@ -2,6 +2,7 @@ import { lab } from "./lab/catalog.ts";
 import { soc } from "./soc/catalog.ts";
 import { extra } from "./extra.ts";
 export const catalog = [
+['workspace','SOC','Siber güvenlik çalışma alanı','Cybersecurity workspace','Sigma Studio · ATT&CK · Vaka · KEV','Sigma Studio · ATT&CK · Cases · KEV'],
 	[
 		"phishing",
 		"EML",

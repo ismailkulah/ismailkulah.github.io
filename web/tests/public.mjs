@@ -17,7 +17,7 @@ const routes = [
 	...[
 		"time",
 		"phishing",
-		"detection",
+		"detection","workspace",
 		...lab.map((x) => x[0]),
 		...soc.map((x) => x[0]),
 		"hash",

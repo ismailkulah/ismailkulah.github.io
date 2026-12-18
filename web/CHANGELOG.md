@@ -7,3 +7,4 @@
 ## 1.3 — PCAP, PE, MFT ve dizge analizi. Vardiya devri ve liste karşılaştırması kaldırıldı. Zaman ve IOC araçları birleştirildi.
 ## 1.4 — 22 yeni modül. Windows CSV, Zeek, PCAPNG, PE, Sigma, Sysmon ve çoklu dosya korelasyonu.
 ## 1.5 — ATT&CK 20.1 · 935 teknik, SigmaHQ kaynak dizini, altı ürün için sorgu taslakları, yerel eşik analizi.
+## 1.6 — Sigma Studio, ATT&CK Navigator, KEV, vaka ilişkilendirme ve şifreli dosya dışa aktarımı.

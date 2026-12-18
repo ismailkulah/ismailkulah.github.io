@@ -2,7 +2,7 @@
 const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
 ---
 <section id="detect">
-<div class="sky"><div><small>ATT&CK® 20.1　/　SIEM + EDR</small>
+<div class="sky"><div><small>ATT&CK®　/　SIEM + EDR</small>
 <h2>{t('Teknikten alarma','From technique to alert')}</h2>
 <p>{t('Davranışı araştır, kuralı seç ve kendi verinde ölç.','Explore behavior, select a rule and measure on your data.')}</p>
 <div id="stats"></div></div>
@@ -12,7 +12,7 @@ const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
 <g class="sweep"><path d="M120 120L43 43A109 109 0 0 1 120 11Z" fill="url(#beam)"/><path stroke="#74ffce" d="M120 120V11"/></g>
 {[[80,68],[153,82],[54,154],[149,174],[183,127]].map(([x,y])=><circle cx={x} cy={y} r="4" fill="#92ffcc"/> )}
 </svg><button id="pause" aria-label={t('Animasyonu duraklat veya oynat','Pause or play animation')}>Ⅱ</button></div>
-<div class="filters">
+<p><a href="../workspace/">Sigma Studio ↗</a> · <a href="../workspace/#matrix">ATT&CK Matrix ↗</a> · <a href="../workspace/#case">Investigation ↗</a></p><div class="filters">
 <label>{t('Matris','Matrix')}<select id="matrix"><option>Enterprise</option><option>Mobile</option><option>ICS</option></select></label>
 <label>{t('Taktik','Tactic')}<select id="phase"></select></label>
 <label>{t('Teknik, kural veya veri kaynağı','Technique, rule or data source')}<input id="find" placeholder="T1059.001 · PowerShell · Sysmon"/></label>

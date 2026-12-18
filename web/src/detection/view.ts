@@ -475,6 +475,7 @@ function show(x: Tech) {
 		a.target = "_blank";
 		a.rel = "noopener noreferrer";
 		d.prepend(a, document.createElement("br"));
+const studio=document.createElement('a');studio.href='../workspace/#rule-'+encodeURIComponent(r.path);studio.textContent=' · Sigma Studio →';d.append(studio)
 	}
 	if (!matches.length)
 		write("rules", t("Doğrudan eşleşme yok.", "No direct matches."));

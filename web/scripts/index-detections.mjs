@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { lstatSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { parse } from "yaml";
 const root = "reports/intel/";
@@ -13,7 +13,8 @@ for (const path of readdirSync(root + "sigma/rules", {
 	recursive: true,
 }).sort()) {
 	if (!path.endsWith(".yml")) continue;
-	const r = parse(read("sigma/rules/" + path));
+	if(!/^[a-zA-Z0-9_./-]+$/.test(path)||path.includes('..')||!lstatSync(root+'sigma/rules/'+path).isFile())throw Error('Unsafe path')
+const r = parse(read("sigma/rules/" + path),{maxAliasCount:0});
 	const ids = (r.tags || [])
 		.filter((x) => /^attack\.t\d{4}(\.\d{3})?$/i.test(x))
 		.map((x) => x.slice(7).toUpperCase());
@@ -68,6 +69,22 @@ for (const domain of ["enterprise", "mobile", "ics"]) {
 	const techniques = list
 		.filter((x) => x.type === "attack-pattern")
 		.map((x) => {
+			const links = list
+				.filter(
+					(y) =>
+						y.target_ref === x.id &&
+						["uses", "mitigates"].includes(y.relationship_type),
+				)
+				.map((y) => byId.get(y.source_ref))
+				.filter(
+					(y) =>
+						y &&
+						["intrusion-set", "malware", "tool", "course-of-action"].includes(
+							y.type,
+						),
+				)
+				.map((y) => [y.type, y.name, y.external_references[0]?.external_id])
+				.filter((y) => y[2]);
 			const strategies = list
 				.filter(
 					(y) => y.relationship_type === "detects" && y.target_ref === x.id,
@@ -86,6 +103,7 @@ for (const domain of ["enterprise", "mobile", "ics"]) {
 				}));
 			return {
 				...base(x),
+				links,
 				aliases: aliases.filter((a) => a[1] === base(x).id).map((a) => a[0]),
 				platforms: x.x_mitre_platforms || [],
 				phases: x.kill_chain_phases.map((p) => p.phase_name),
@@ -114,4 +132,29 @@ console.log(mapped.length);
 writeFileSync(
 	"src/detection/index.json",
 	JSON.stringify({ matrices, rules: mapped, revision }),
+);
+
+if (mapped.length < 2500 || matrices.length !== 3)
+	throw Error("Incomplete dataset");
+writeFileSync(
+	"src/workspace/rules.json",
+	JSON.stringify(mapped.map((r) => read("sigma/rules/" + r.path))),
+);
+const kev = JSON.parse(read("kev.json"));
+if (kev.count < 1000 || kev.vulnerabilities.length !== kev.count)
+	throw Error("KEV");
+writeFileSync(
+	"src/workspace/kev.json",
+	JSON.stringify({
+		date: kev.catalogVersion,
+		items: kev.vulnerabilities.map((v) => [
+			v.cveID,
+			v.vendorProject,
+			v.product,
+			v.vulnerabilityName,
+			v.dateAdded,
+			v.requiredAction,
+			v.knownRansomwareCampaignUse,
+		]),
+	}),
 );

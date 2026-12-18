@@ -10,3 +10,4 @@ GitHub oturumu, Pages ayarları, secret scanning ve uzak CI doğrulanmadı. Hugo
 1.3 — 35 araç, 93 sayfa. DFIR girdileri en fazla 32 MiB. Klasik Ethernet IPv4 PCAP ve 1024 baytlık ham MFT desteği sentetik dosyalarla sınandı.
 1.4 — 57 araç, 137 sayfa. Windows modülleri ayrıştırılmış UTF-8 dışa aktarımları kullanır. Ham hive ve EVTX ayrıştırılmaz. PCAPNG EPB Ethernet IPv4 ile sınırlı. PE sertifika tablosu güven zincirini doğrulamaz. Sentetik verilerle tarayıcı testleri geçti. Dört orta düzey npm bulgusu sürüyor.
 1.5 — 139 sayfa. 23 Windows süreç profili, 518 SIEM ve 459 EDR telemetri kontrolü. Ürün sorguları gerçek müşteri ortamında doğrulanmadı. Sayım yalnızca dışa aktarılmış ham eşleşmeleri işler. Önceki dört orta düzey npm bulgusu devam ediyor.
+1.6 — 141 sayfa. 2818 kaynak YAML, 2281 tarayıcı derlemesi. Kurum ortamı test edilmedi. Yerel kasada hesap veya sunucu bulunmaz. Dört orta düzey bağımlılık bulgusu sürüyor.
