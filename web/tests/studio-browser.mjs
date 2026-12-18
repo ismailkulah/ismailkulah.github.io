@@ -53,8 +53,34 @@ await p.setInputFiles("#sealed", path);
 await p.click("#openvault");
 await p.waitForSelector("#notes");
 assert.equal(await p.inputValue("#notes"), "demo-note");
+await p.click("[data-tab=engineering]");
+for (const [i, match] of [
+	/DeviceProcessEvents/,
+	/4 → 2/,
+	/2 \/ 2/,
+	/2 \/ 3/,
+	/LAB-01/,
+	/removed/,
+].entries()) {
+	await p.click('[data-mode="' + i + '"]');
+	await p.click("#edemo");
+	await p.waitForSelector("#edown:enabled");
+	assert.match(
+		(await p.innerText("#estatus")) + " " + (await p.innerText("#eresults")),
+		match,
+	);
+	if (i === 0) assert.equal(await p.locator("#eresults button").count(), 6);
+	if (i === 4) assert.doesNotMatch(await p.innerText("#eresults"), /LAB-02/);
+}
 await p.setViewportSize({ width: 375, height: 812 });
-for (const section of ["studio", "matrix", "case", "intel", "vault"]) {
+for (const section of [
+	"studio",
+	"matrix",
+	"case",
+	"intel",
+	"vault",
+	"engineering",
+]) {
 	await p.click("[data-tab=" + section + "]");
 	assert.ok(
 		await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

@@ -1,0 +1,40 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="engineering" hidden>
+<small>06 / DETECTION ENGINEERING</small><h2>Detection Lab</h2>
+<div class="modes">{["Converter","Tuning","Synthetic Data","Gap Analysis","Correlation","Version Diff"].map((name,i)=><button data-mode={i}><small>0{i+1}</small> {name}</button>)}</div>
+<div class="story"><strong id="scenario"></strong><p id="expected"></p>
+<button id="edemo">{t("Örneği yükle ve çalıştır","Load and run sample")}</button>
+<button id="eimport">{t("Studio’dan kural ve olayları al","Import Studio rule and events")}</button></div>
+<div id="versions">
+<label>SigmaHQ <span id="revisions"></span><select id="elist"></select></label>
+<label>{t("Önceki YAML","Previous YAML")}<textarea rows="7" id="eold"></textarea></label>
+</div>
+<label id="primary">Sigma A · YAML<textarea rows="8" id="ea" spellcheck="false"></textarea></label>
+<label id="secondary">Sigma B · YAML<textarea rows="6" id="eb"></textarea></label>
+<div id="gapform">
+<label>{t("Hedef teknikler","Target techniques")}<textarea rows="2" id="etarget"></textarea></label>
+<label>{t("Devredeki teknikler veya Sigma YAML","Deployed techniques or Sigma YAML")}<textarea rows="5" id="eactive"></textarea></label>
+</div>
+<div id="params">
+<label>{t("Gruplama alanı","Group by")}<input id="ekey"/></label>
+<label>{t("Dakika","Minutes")}<input type="number" min="1" max="1440" id="ewindow"/></label>
+<label>{t("En az A sayısı","Minimum A count")}<input type="number" min="1" id="elimit"/></label>
+<label>{t("İstisna · tüm alanlar tam eşleşir, A ve B için","Exclusion · exact match on all fields, A and B")}<input id="eexclude"/></label>
+</div>
+<label id="dataset">JSONL / JSON · _time (ISO 8601) · _label (benign / malicious)<textarea rows="6" id="einput"></textarea></label>
+<button id="ego">{t("Çalıştır","Run")} →</button><button id="edown" disabled>JSON ↓</button>
+<p id="estatus" role="status"></p>
+<div id="eresults"></div>
+</div>
+<style>
+.modes,#params{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:6px}
+#params[hidden]{display:none}
+.modes button{text-align:left}
+.story{margin:18px 0;padding:20px;border:1px solid #7663bc;border-radius:16px;background:linear-gradient(120deg,#312254,#132137)}
+.story strong,#estatus{color:#9efce2}
+#ego{background:#ac9cff;color:#101528}
+#eresults :global(article){padding:14px;margin:10px 0;border:1px solid #425178;border-radius:14px;background:#151e35}
+#eresults :global(pre){padding:12px}
+</style>

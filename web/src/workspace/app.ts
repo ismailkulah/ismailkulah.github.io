@@ -1,3 +1,4 @@
+import { setupLab } from "./engineering";
 import index from "../detection/index.json";
 import rules from "./rules.json";
 import license from "./drl.txt?raw";
@@ -702,4 +703,9 @@ if (hash.startsWith("rule-")) {
 		load();
 	}
 }
-tab(["case", "intel", "vault", "matrix"].includes(hash) ? hash : "studio");
+setupLab(() => tab("engineering"));
+tab(
+	["engineering", "case", "intel", "vault", "matrix"].includes(hash)
+		? hash
+		: "studio",
+);

@@ -54,3 +54,20 @@ assert.deepEqual(review.examples, { tp: [3], fp: [1], fn: [2] });
 assert.equal(review.precision, 0.5);
 assert.equal(review.recall, 0.5);
 assert.equal(simulate(reviewRule, "{}").precision, null);
+const { drafts, fixtures, replayLab } = await import(
+	"../src/workspace/sigma.ts"
+);
+const first = compile(reviewRule),
+	second = compile(reviewRule.replace("4625", "4624"));
+assert.equal(drafts(first).length, 6);
+for (const row of fixtures(first)) assert.equal(first.test(row), row._expected);
+const chain = [6, 0, 1, 3].map((m) => ({
+	_time: "2026-01-01T00:0" + m + ":00Z",
+	EventID: m < 2 ? 4625 : 4624,
+	Computer: m === 3 ? "B" : "A",
+}));
+const runChain = (minutes) =>
+	replayLab(first, second, JSON.stringify(chain), "Computer", minutes, 2, "")
+		.alerts;
+assert.equal(runChain(5).length, 0);
+assert.deepEqual(runChain(6), [{ entity: "A", ids: [2, 3], end: 1 }]);

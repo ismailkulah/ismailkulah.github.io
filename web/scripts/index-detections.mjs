@@ -129,6 +129,20 @@ const ids = new Set(
 );
 const mapped = rules.filter((r) => r.ids.some((id) => ids.has(id)));
 console.log(mapped.length);
+const previous=JSON.parse(readFileSync("src/detection/index.json","utf8"));
+const baseline=JSON.parse(readFileSync("src/workspace/rules.json","utf8"));
+const changes=[];
+const old=new Map(baseline.map((yaml,i)=>[parse(yaml,{maxAliasCount:0}).id||previous.rules[i].path,i]));
+for(const [i,r] of mapped.entries()){
+ const yaml=read("sigma/rules/"+r.path);
+ const id=parse(yaml,{maxAliasCount:0}).id||r.path;
+ const j=old.get(id);
+ if(j===undefined)changes.push({i,title:r.title,before:""});
+ else if(yaml!==baseline[j])changes.push({i,title:r.title,before:baseline[j]});
+ old.delete(id);
+}
+for(const j of old.values())changes.push({i:-1,title:previous.rules[j].title,before:baseline[j]});
+writeFileSync("src/workspace/history.json",JSON.stringify({from:previous.revision,to:revision,changes}));
 writeFileSync(
 	"src/detection/index.json",
 	JSON.stringify({ matrices, rules: mapped, revision }),
