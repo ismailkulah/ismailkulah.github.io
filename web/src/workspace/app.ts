@@ -71,6 +71,10 @@ let only = false,
 	worker: Worker | undefined,
 	timer = 0;
 function invalidate() {
+	el("review").hidden = true;
+	el("report").onclick = null;
+	for (const key of ["summary", "coverage", "examples", "advice"])
+		write(key, "");
 	worker?.terminate();
 	clearTimeout(timer);
 	write("state", "");
@@ -181,6 +185,122 @@ function run(test: boolean) {
 			return;
 		}
 		write("state", d.title + " · " + (d.author || "") + " · " + credit);
+		el("review").hidden = false;
+		const card = (key: string, label: string, body: string) => {
+			const a = document.createElement("article"),
+				b = document.createElement("strong");
+			b.textContent = label;
+			a.append(b, body || "—");
+			el(key).append(a);
+			return a;
+		};
+		card(
+			"summary",
+			t("Log kaynağı", "Log source"),
+			Object.entries(d.source)
+				.map(([k, v]) => k + " · " + v)
+				.join("\n"),
+		);
+		card(
+			"summary",
+			"ATT&CK · " + (d.level || "—") + " / " + (d.status || "—"),
+			d.tags.join(", "),
+		);
+		card("summary", t("Koşul", "Condition"), d.condition);
+		card(
+			"summary",
+			t("Olası yanlış pozitifler", "Possible false positives"),
+			[d.exceptions].flat().join("\n"),
+		);
+		const warnings: string[] = [];
+		if (d.unused.length)
+			warnings.push(
+				t("Koşulda kullanılmıyor", "Unused selections") +
+					" · " +
+					d.unused.join(", "),
+			);
+		if (!d.tags.length)
+			warnings.push(
+				t("ATT&CK teknik etiketi eksik", "Missing ATT&CK technique"),
+			);
+		if (!d.source.category && !d.source.service)
+			warnings.push(
+				t(
+					"Log kategorisi veya servis belirtilmemiş",
+					"No log category or service specified",
+				),
+			);
+		if (!d.stats)
+			card(
+				"coverage",
+				t("Başvurulan alanlar", "Referenced fields"),
+				d.fields.join(" · "),
+			);
+		el("examples").parentElement!.hidden = !d.stats;
+		if (d.stats) {
+			const r = d.stats;
+			const pct = (n: number | null) =>
+				n === null ? "—" : (100 * n).toFixed(1) + "%";
+			card(
+				"summary",
+				t("Etiketli veride başarı", "Labelled results"),
+				"Precision " + pct(r.precision) + " · Recall " + pct(r.recall),
+			);
+			if (r.unlabelled)
+				warnings.push(
+					t(
+						"Etiketsiz olaylar başarı hesabına katılmadı",
+						"Unlabelled events excluded from precision and recall",
+					),
+				);
+			if (r.missing.length)
+				warnings.push(
+					t(
+						"Boş alanlar sonucu etkileyebilir. Alan eşlemesini kontrol et.",
+						"Empty fields can affect results. Check mappings.",
+					),
+				);
+			for (const { field, count } of r.coverage) {
+				const a = card(
+					"coverage",
+					field,
+					count +
+						" / " +
+						r.total +
+						" · " +
+						pct(count / r.total) +
+						t(" dolu", " populated"),
+				);
+				const bar = document.createElement("progress");
+				bar.max = r.total;
+				bar.value = count;
+				bar.setAttribute("aria-label", field);
+				a.append(bar);
+			}
+			write(
+				"examples",
+				["fp", "fn", "tp"]
+					.map(
+						(k) =>
+							k.toUpperCase() +
+							" · " +
+							(r.examples[k].slice(0, 100).join(", ") || "—") +
+							(r.examples[k].length > 100 ? " …" : ""),
+					)
+					.join("\n"),
+			);
+		}
+		write("advice", warnings.map((x) => "△ " + x).join("\n"));
+		click("report", () =>
+			download(
+				"detection-review.json",
+				JSON.stringify(
+					{ ...d, warnings, origin: credit, revision: index.revision },
+					null,
+					2,
+				),
+			),
+		);
 		if (d.stats) {
 			const r = d.stats;
 			for (const s of [
@@ -412,18 +532,33 @@ let report: Record<string, unknown> = {},
 	caseworker: Worker | undefined;
 function display() {
 	write("case-results", "");
-if(Array.isArray(report.candidateTechniques))for(const id of report.candidateTechniques){
- const btn=document.createElement("button")
- btn.textContent=t("İnceleme adayı · ","Candidate · ")+id+" → Sigma"
- btn.onclick=()=>{only=false;field('lookup').value=id;search();if(library.length)load();tab("studio")}
- el('case-results').append(btn)
-}
-if(Array.isArray(report.iocs))for(const x of report.iocs.filter(i=>/^(IPv4|DNS|SHA-256) /.test(i.value)).slice(0,12)){
- const btn=document.createElement('button')
- btn.textContent=x.value+" → Intel"
- btn.onclick=()=>{field('indicator').value=x.value.split(" ")[1];lookup();tab('intel')}
- el('case-results').append(btn)
-}
+	if (Array.isArray(report.candidateTechniques))
+		for (const id of report.candidateTechniques) {
+			const btn = document.createElement("button");
+			btn.textContent =
+				t("İnceleme adayı · ", "Candidate · ") + id + " → Sigma";
+			btn.onclick = () => {
+				only = false;
+				field("lookup").value = id;
+				search();
+				if (library.length) load();
+				tab("studio");
+			};
+			el("case-results").append(btn);
+		}
+	if (Array.isArray(report.iocs))
+		for (const x of report.iocs
+			.filter((i) => /^(IPv4|DNS|SHA-256) /.test(i.value))
+			.slice(0, 12)) {
+			const btn = document.createElement("button");
+			btn.textContent = x.value + " → Intel";
+			btn.onclick = () => {
+				field("indicator").value = x.value.split(" ")[1];
+				lookup();
+				tab("intel");
+			};
+			el("case-results").append(btn);
+		}
 	for (const [k, v] of Object.entries(report))
 		detail(
 			"case-results",

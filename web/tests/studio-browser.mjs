@@ -18,6 +18,18 @@ await p.screenshot({ path: "reports/studio.png" });
 await p.click("#sample");
 await p.waitForSelector("#metrics span");
 assert.match(await p.innerText("#metrics"), /FP 1/);
+assert.match(await p.innerText("#summary"), /Precision 50.0%/);
+assert.equal(await p.locator("#coverage progress").count(), 2);
+assert.match(await p.textContent("#examples"), /FP · 3/);
+const download = p.waitForEvent("download");
+await p.click("#report");
+const file = await download;
+assert.equal(file.suggestedFilename(), "detection-review.json");
+const report = JSON.parse(
+	(await (await file.createReadStream()).toArray()).join(""),
+);
+assert.equal(report.stats.precision, 0.5);
+assert.equal(report.stats.recall, 1);
 await p.click("[data-tab=matrix]");
 await p.click("#grid button.mapped");
 await p.click("#rulelink");

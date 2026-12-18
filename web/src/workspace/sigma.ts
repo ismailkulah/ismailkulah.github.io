@@ -98,6 +98,11 @@ export function compile(text: string) {
 		.replace(/([()])/g, " $1 ")
 		.trim()
 		.split(/\s+/);
+	const used = new Set<string>();
+	function use(k: string) {
+		used.add(k);
+		return selection(selectors[k]);
+	}
 	let i = 0;
 	function atom(): Node {
 		const name = parts[i++];
@@ -122,12 +127,12 @@ export function compile(text: string) {
 			return combine(
 				Object.keys(selectors)
 					.filter((k) => glob === "them" || k.startsWith(glob.slice(0, -1)))
-					.map((k) => selection(selectors[k])),
+					.map(use),
 				name === "all",
 			);
 		}
 		if (!Object.hasOwn(selectors, name)) bad("condition · " + name);
-		return selection(selectors[name]);
+		return use(name);
 	}
 	function and() {
 		const nodes = [atom()];
@@ -147,7 +152,12 @@ export function compile(text: string) {
 	}
 	const tree = or();
 	if (i !== parts.length) bad("condition · " + parts[i]);
-	return { ...tree, fields: [...new Set(tree.fields)], rule };
+	return {
+		unused: Object.keys(selectors).filter((k) => !used.has(k)),
+		...tree,
+		fields: [...new Set(tree.fields)],
+		rule,
+	};
 }
 export function simulate(text: string, events: string) {
 	const tree = compile(text);
@@ -165,34 +175,54 @@ export function simulate(text: string, events: string) {
 		fp = 0,
 		tn = 0,
 		fn = 0;
-	const seen = new Set<string>();
+	const populated = new Map<string, number>();
+	const examples = {
+		tp: [] as number[],
+		fp: [] as number[],
+		fn: [] as number[],
+	};
 	records.forEach((o, i) => {
 		if (!o || typeof o !== "object" || Array.isArray(o))
 			bad("Record " + (i + 1));
 		for (const f of tree.fields)
 			if (Object.hasOwn(o, f)) {
 				if (o[f] !== null && typeof o[f] === "object") bad("Nested field " + f);
-				seen.add(f);
+				if (o[f] != null && String(o[f]).trim())
+					populated.set(f, (populated.get(f) || 0) + 1);
 			}
 		const yes = tree.test(o);
 		if (yes) hits.push(i + 1);
 		if (o._label === "malicious") {
-			if (yes) tp++;
-			else fn++;
+			if (yes) {
+				tp++;
+				examples.tp.push(i + 1);
+			} else {
+				fn++;
+				examples.fn.push(i + 1);
+			}
 		}
 		if (o._label === "benign") {
-			if (yes) fp++;
-			else tn++;
+			if (yes) {
+				fp++;
+				examples.fp.push(i + 1);
+			} else tn++;
 		}
 	});
 	return {
 		total: records.length,
+		examples,
+		coverage: tree.fields.map((field) => ({
+			field,
+			count: populated.get(field) || 0,
+		})),
+		precision: tp + fp ? tp / (tp + fp) : null,
+		recall: tp + fn ? tp / (tp + fn) : null,
 		hits,
 		tp,
 		fp,
 		fn,
 		tn,
 		unlabelled: records.length - tp - fp - fn - tn,
-		missing: tree.fields.filter((f) => !seen.has(f)),
+		missing: tree.fields.filter((f) => !populated.has(f)),
 	};
 }

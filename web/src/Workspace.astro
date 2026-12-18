@@ -13,6 +13,15 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <label>Sigma YAML<textarea id="yaml" rows="15" spellcheck="false" autocomplete="off"></textarea></label>
 <button id="validate">{t('Kontrol et ve dönüştür','Check and convert')}</button><button id="diff">{t('Farklar','Compare')}</button><button id="save">YAML ↓</button>
 <details><summary>{t('Renkli önizleme','Syntax preview')}</summary><pre id="highlight"></pre></details>
+<div id="review" hidden>
+<small>DETECTION ENGINEERING / 02</small>
+<h3>{t('Kural incelemesi','Rule review')}</h3>
+<div id="summary"></div>
+<p id="advice"></p>
+<div id="coverage"></div>
+<details><summary>{t('Etiketli olay numaraları','Labelled event numbers')}</summary><pre id="examples"></pre></details>
+<button id="report">JSON ↓</button>
+</div>
 <pre id="difference" hidden></pre>
 <h3>{t('Olay simülasyonu','Event simulation')}</h3>
 <p>{t('Düz JSONL veya JSON dizisi. Her satır tek olay. Alan adları kuralla aynı olmalı. Etiketler','Flat JSONL or JSON array. Match field names exactly. Labels')} <code>_label = malicious / benign</code></p>
@@ -52,6 +61,13 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <small>MITRE ATT&CK® © 2015–2026 The MITRE Corporation · CISA KEV · SigmaHQ DRL 1.1</small></section>
 <script src="./workspace/app.ts"></script>
 <style>
+#review{margin:18px 0;padding:20px;border:1px solid #6352a4;border-radius:16px;background:linear-gradient(135deg,#271f47,#101829)}
+#summary,#coverage{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+#review :global(article){padding:12px;background:#101528;border-radius:10px;white-space:pre-line}
+#review :global(strong){display:block;margin-bottom:6px}
+#review :global(progress){width:100%;accent-color:#9a89ff}
+#advice{white-space:pre-line;color:#ffe4ad}
+
 .pane :global(a){text-decoration:underline;text-underline-offset:3px}
 #desk{display:grid;grid-template-columns:210px minmax(0,1fr);background:#0e1423;color:#edf3ff;border-radius:24px;overflow:hidden;--fg:#edf3ff;--muted:#bbc8dd;--bg:#101725;--line:#34415b;--accent:#82efcb;color-scheme:dark}
 .rail{padding:24px 12px;background:linear-gradient(165deg,#213251,#151c31 450px)}

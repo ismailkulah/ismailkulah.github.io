@@ -37,3 +37,20 @@ assert.equal(await unlock(key, vault), "private-notes");
 await assert.rejects(unlock(crypto.randomUUID(), vault));
 new Uint8Array(vault)[34] ^= 1;
 await assert.rejects(unlock(key, vault));
+const reviewRule =
+	"title: QA\nlogsource: {product: windows}\ndetection:\n  sel: {EventID: 4625}\n  unused: {User: guest}\n  condition: sel";
+assert.deepEqual(compile(reviewRule).unused, ["unused"]);
+const review = simulate(
+	reviewRule,
+	JSON.stringify([
+		{ EventID: 4625, _label: "benign" },
+		{ EventID: null, _label: "malicious" },
+		{ EventID: 4625, _label: "malicious" },
+		{},
+	]),
+);
+assert.deepEqual(review.coverage, [{ field: "EventID", count: 2 }]);
+assert.deepEqual(review.examples, { tp: [3], fp: [1], fn: [2] });
+assert.equal(review.precision, 0.5);
+assert.equal(review.recall, 0.5);
+assert.equal(simulate(reviewRule, "{}").precision, null);
