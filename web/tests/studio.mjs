@@ -71,3 +71,39 @@ const runChain = (minutes) =>
 		.alerts;
 assert.equal(runChain(5).length, 0);
 assert.deepEqual(runChain(6), [{ entity: "A", ids: [2, 3], end: 1 }]);
+const { sample, hunt, readEvents } = await import("../src/workspace/hunt.ts");
+const fixture = readEvents(sample());
+const leads = hunt(fixture, "203.0.113.8");
+assert.deepEqual(
+	leads.map((x) => x.length),
+	[6, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 30, 1, 6, 6],
+);
+assert.match(leads[2][0].reason, /Write-Output/);
+assert.match(leads[4][0].reason, /60.0 s/);
+assert.equal(
+	hunt(
+		fixture.map((x, i) => ({ ...x, Computer: String(i) })),
+		"",
+	)[8].length,
+	0,
+);
+assert.equal(
+	hunt(
+		fixture.map((x, i) => ({ ...x, Computer: String(i) })),
+		"",
+	)[4].length,
+	0,
+);
+assert.equal(hunt(fixture, "203.0.113.80")[15].length, 0);
+assert.equal(
+	hunt(
+		fixture.filter((x) => !x.Phase),
+		"",
+	)[14].length,
+	0,
+);
+assert.throws(() => readEvents('{"_time":"no timezone"}'));
+assert.equal(
+	readEvents("Timestamp,DeviceName\n2026-01-01T00:00:00+03:00,PC")[0].utc,
+	"2025-12-31T21:00:00.000Z",
+);

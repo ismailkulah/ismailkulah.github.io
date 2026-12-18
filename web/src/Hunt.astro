@@ -1,0 +1,60 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="hunt" hidden>
+<header class="hhero">
+<small>07　/　THREAT HUNTING STUDIO</small>
+<h2>{t("Tehdit avı","Threat hunting")}</h2>
+<p>{t("Örnek vakada LAB-07 üzerindeki uzak oturumu, Office süreçlerini ve 60 saniyelik bağlantıları takip et. Üç başarısız giriş, bir periyodik hedef ve 60 MiB aktarım beklenir.","Follow a remote login, Office processes and 60-second connections on LAB-07. Expect three failed logins, one periodic destination and a 60 MiB transfer.")}</p>
+<button id="h-demo">{t("30 örnek olayı yükle","Load 30 sample events")}</button><button id="h-clear">{t("Temizle","Clear")}</button>
+</header>
+<details id="h-editor"><summary>{t("Veri ve izleme listesi","Events and watchlist")} · JSON / JSONL / CSV</summary>
+<p>{t("Düz kayıtlar, en fazla 5 MB veya 20.000 olay. Zaman dilimini belirt. Alan adları büyük/küçük harfe duyarlı. Veriler bu sekmede işlenir.","Flat records up to 5 MB or 20,000 events. Include timezone. Case-sensitive fields. Processed in this tab.")}</p>
+<pre>_time / Timestamp / TimeGenerated / UtcTime · 2026-01-12T09:00:00Z
+Computer · User · EventID · LogonType · SourceIp
+Image · ParentImage · ProcessId · ParentProcessId · CommandLine · ScriptBlockText
+DestinationIp · DestinationPort · QueryName · BytesOut · Phase=baseline
+ServiceName · TicketEncryptionType · TaskName · TargetObject · SHA256 · Domain</pre>
+<input type="file" id="h-file" accept=".json,.jsonl,.ndjson,.csv" aria-label="JSON / CSV"/>
+<label>{t("Kayıtlar","Events")}<textarea id="h-raw" rows="6" spellcheck="false"></textarea></label>
+<label>IOC · IP / SHA256 / Domain<textarea id="h-watch" rows="2" spellcheck="false"></textarea></label>
+<button id="h-run">{t("Tüm analizleri çalıştır","Run all hunts")}</button></details>
+<p id="h-state" role="status"></p>
+<div id="h-body" hidden>
+<div id="h-nav"></div>
+<div id="h-focus">
+<small id="h-code"></small>
+<h3 id="h-title"></h3>
+<p id="h-method"></p>
+<p id="h-story"></p>
+<label>{t("Bulgularda ve olaylarda ara","Search evidence and findings")}<input id="h-filter" type="search" placeholder="LAB-07 · ada · 203.0.113.8"/></label>
+<small>{t("Grafik ilk 48 bulguyu, ilişki grafiği ilk 24 bağı gösterir. Kayıtları görmek için tıkla.","Chart shows first 48 leads or 24 graph edges. Click for evidence.")}</small><div id="h-chart"></div>
+<details id="h-query"><summary>Hunt Query Library · KQL / SigmaHQ</summary>
+<p>{t("KQL başlangıç sorguları HuntEvents tablosu ve TimeGenerated alanını varsayar. Yerel analizden farklı olarak sabit zaman dilimleri kullanabilir. SIEM üzerinde test edilmedi.","Starter KQL assumes HuntEvents and TimeGenerated. Fixed bins may differ from local sliding windows. Not tested on a SIEM.")}</p>
+<label>Hunt<select id="h-select"></select></label>
+<pre id="h-kql"></pre><button id="h-copy">{t("Kopyala","Copy")}</button>
+<div id="h-related"></div></details>
+<div id="h-actions"><button id="h-json">JSON ↓</button><button id="h-csv">CSV ↓</button><button id="h-print">PDF (≤1000) / {t("Yazdır","Print")}</button></div>
+<p id="h-count"></p><div id="h-list"></div>
+<button id="h-more">{t("Daha fazla","Show more")}</button>
+</div></div>
+</div>
+<style>
+.hhero{border:1px solid #3965a6;border-radius:18px;padding:22px;background:radial-gradient(ellipse at 95% 0,#255597,transparent 60%),#101e37}
+.hhero small,#h-code{color:#8fdcff;letter-spacing:.12em}
+#h-demo,#h-run{background:#a0e2ff;color:#111d36}
+#h-nav{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+#h-nav :global(button){display:flex;align-items:center;text-align:left;justify-content:space-between;padding:10px;border-radius:10px}
+#h-nav :global(b){font:600 13px monospace}
+#h-focus{margin-top:20px;padding:16px;border:1px solid #354765;border-radius:18px;background:#111c31}
+#h-focus h3{font-size:1.6rem;margin:8px 0}
+#h-story{border-left:3px solid #86e5cd;padding-left:12px}
+#h-chart :global(path){cursor:pointer}#h-chart :global(path:hover),#h-chart :global(path:focus){stroke:#ffbe68}#h-chart{display:flex;gap:3px;align-items:end;overflow:auto;margin:12px 0}
+#h-chart :global(button){background:#5bcabe;border-radius:5px;min-height:12px;flex:1;padding:0;margin:0;min-width:7px}
+#h-chart :global(.edge){display:block;background:#18365a;padding:12px;text-align:left;color:#bfddff;min-width:160px}
+#h-list :global(details){background:#15233a;margin:8px 0;padding:14px;border-radius:12px;white-space:pre-line}
+#h-list :global(summary){color:#cfebff}
+#h-list :global(.flag){border-left:3px solid #ffc38c}
+#h-related :global(a){display:block;margin:10px 0}
+@media print{.hhero,#h-nav,#h-editor,#h-actions,#h-query,#h-chart,#h-more,label{display:none!important}#h-list :global(summary){display:block}}
+</style>

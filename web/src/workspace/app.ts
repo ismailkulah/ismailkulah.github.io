@@ -1,3 +1,4 @@
+import { setupHunt } from "./hunt-view";
 import { setupLab } from "./engineering";
 import index from "../detection/index.json";
 import rules from "./rules.json";
@@ -703,9 +704,10 @@ if (hash.startsWith("rule-")) {
 		load();
 	}
 }
+setupHunt();
 setupLab(() => tab("engineering"));
 tab(
-	["engineering", "case", "intel", "vault", "matrix"].includes(hash)
+	["hunt", "engineering", "case", "intel", "vault", "matrix"].includes(hash)
 		? hash
 		: "studio",
 );

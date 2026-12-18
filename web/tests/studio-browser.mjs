@@ -72,6 +72,38 @@ for (const [i, match] of [
 	if (i === 0) assert.equal(await p.locator("#eresults button").count(), 6);
 	if (i === 4) assert.doesNotMatch(await p.innerText("#eresults"), /LAB-02/);
 }
+await p.click("[data-tab=hunt]");
+await p.waitForSelector("#h-list summary");
+assert.equal(await p.locator("#h-nav button").count(), 17);
+assert.match(await p.innerText("#h-list"), /60.0 s/);
+for (let i = 0; i < 17; i++) {
+	await p.locator("#h-nav button").nth(i).click();
+	assert.ok(await p.locator("#h-list summary").count());
+	assert.match(await p.textContent("#h-kql"), /HuntEvents/);
+}
+await p.locator("#h-chart path").first().press("Enter");
+await p.waitForSelector("#h-list details[open] pre");
+await p.locator("#h-nav button").nth(2).click();
+await p.locator("#h-list summary").first().click();
+await p.waitForSelector('#h-list a[href^="#rule-"]');
+assert.match(await p.innerText("#h-list"), /Write-Output/);
+for (const ext of ["json", "csv"]) {
+	const file = p.waitForEvent("download");
+	await p.click("#h-" + ext);
+	assert.equal((await file).suggestedFilename(), "hunt-2." + ext);
+}
+await p.click("#h-clear");
+await p.setInputFiles("#h-file", {
+	name: "hunt.csv",
+	mimeType: "text/csv",
+	buffer: Buffer.from(
+		"Timestamp,Computer,EventID,ScriptBlockText\n2026-01-01T00:00:00Z,TEST,4104,<b>text</b>",
+	),
+});
+await p.waitForSelector("#h-list summary");
+assert.match(await p.innerText("#h-list"), /<b>text/);
+await p.click("#h-demo");
+await p.waitForSelector("#h-list summary");
 await p.setViewportSize({ width: 375, height: 812 });
 for (const section of [
 	"studio",
@@ -80,6 +112,7 @@ for (const section of [
 	"intel",
 	"vault",
 	"engineering",
+	"hunt",
 ]) {
 	await p.click("[data-tab=" + section + "]");
 	assert.ok(
