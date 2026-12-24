@@ -105,6 +105,36 @@ assert.match(await p.innerText("#h-list"), /<b>text/);
 await p.click("#h-demo");
 await p.waitForSelector("#h-list summary");
 await p.click("[data-tab=forensic]");
+for (let i = 0; i < 10; i++) {
+	await p.locator("#f-guides button").nth(i).click();
+	await p.locator("#f-try").press("Enter");
+	await p.waitForSelector("#f-report");
+	assert.equal(
+		(await p.locator("#f-timeline summary").count()) > 0,
+		true,
+		await p.textContent("#f-files"),
+	);
+	if (i === 8)
+		assert.match(await p.innerText("#f-timeline"), /Training_Marker/);
+}
+const initSql = (await import("sql.js")).default;
+const SQL = await initSql();
+const database = new SQL.Database();
+database.run(
+	"CREATE TABLE urls(id,url,title); CREATE TABLE visits(id,visit_time,url,transition); INSERT INTO urls VALUES(1,'https://example.org','Demo'); INSERT INTO visits VALUES(1,13348540800000000,1,1)",
+);
+await p.setInputFiles("#f-file", {
+	name: "History",
+	mimeType: "application/octet-stream",
+	buffer: Buffer.from(database.export()),
+});
+database.close();
+await p.waitForSelector("#f-report");
+assert.match(
+	await p.innerText("#f-timeline"),
+	/example.org/,
+	await p.textContent("#f-files"),
+);
 await p.click("#f-demo");
 await p.waitForSelector("#f-timeline summary");
 assert.equal(await p.locator("#f-timeline summary").count(), 7);
@@ -112,7 +142,13 @@ assert.match(
 	await p.locator("#f-timeline summary").first().innerText(),
 	/TargetCreated/,
 );
+await p.locator("#f-bars button:enabled").first().click();
+assert.equal(await p.locator("#f-timeline summary").count(), 1);
+await p.click("#f-reset");
 await p.selectOption("#f-source", "3");
+await p.click("#f-timeline summary");
+await p.locator("#f-timeline button").last().click();
+assert.match(await p.inputValue("#f-notes"), /evtx.csv/);
 assert.equal(await p.locator("#f-timeline summary").count(), 1);
 const traceDownload = p.waitForEvent("download");
 await p.click("#f-json");

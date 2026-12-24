@@ -108,7 +108,7 @@ export function decode(name: string, buffer: ArrayBuffer) {
 		});
 	} else if (
 		/^(\$J|.*\.usn)$/i.test(name) ||
-		(size >= 60 && u16(4) === 2 && u16(6) === 0)
+		(size >= 60 && [2, 3].includes(u16(4)) && u16(6) === 0)
 	) {
 		for (let p = 0; p < size; ) {
 			if (size - p < 8) {
@@ -121,16 +121,17 @@ export function decode(name: string, buffer: ArrayBuffer) {
 			}
 			const len = u32(p);
 			if (len < 8 || len % 8 || p + len > size) throw Error("USN @ " + p);
-			if (u16(p + 4) !== 2) {
+			const extra = u16(p + 4) === 3 ? 16 : 0;
+			if (!extra && u16(p + 4) !== 2) {
 				skipped++;
 				p += len;
 				continue;
 			}
-			if (len < 60) throw Error("USN length");
-			const off = u16(p + 58),
-				n = u16(p + 56);
-			if (off < 60 || off + n > len || !n) throw Error("USN name");
-			const flags = u32(p + 40);
+			if (len < 60 + extra) throw Error("USN length");
+			const off = u16(p + 58 + extra),
+				n = u16(p + 56 + extra);
+			if (off < 60 + extra || off + n > len || !n) throw Error("USN name");
+			const flags = u32(p + 40 + extra);
 			const reason = Object.entries({
 				1: "Overwrite",
 				2: "Extend",
@@ -145,14 +146,28 @@ export function decode(name: string, buffer: ArrayBuffer) {
 				.map(([, v]) => v)
 				.join(" + ");
 			add(
-				ft(p + 32),
-				"USN · " + (reason || "V2"),
+				ft(p + 32 + extra),
+				"USN · " + (reason || "V" + u16(p + 4)),
 				text(p + off, n),
 				"0x" + p.toString(16),
 				{
-					FRN: String(u64(p + 8)),
-					ParentFRN: String(u64(p + 16)),
-					USN: String(u64(p + 24)),
+					FRN: extra
+						? u64(p + 8)
+								.toString(16)
+								.padStart(16, "0") +
+							u64(p + 16)
+								.toString(16)
+								.padStart(16, "0")
+						: String(u64(p + 8)),
+					ParentFRN: extra
+						? u64(p + 24)
+								.toString(16)
+								.padStart(16, "0") +
+							u64(p + 32)
+								.toString(16)
+								.padStart(16, "0")
+						: String(u64(p + 16)),
+					USN: String(u64(p + 24 + extra)),
 					Reason: "0x" + flags.toString(16),
 				},
 			);
@@ -192,8 +207,15 @@ export function decode(name: string, buffer: ArrayBuffer) {
 					.map((k) => fields[k])
 					.find(Boolean) || "";
 			const subject = get(
-				"Image|ExecutableName|FullPath|FullPathLowerCase|AbsolutePath|LocalPath|TargetIDAbsolutePath|OriginalPath|Path|FileName|KeyPath|ServiceName|URL|Url|EventID|EventId|CommandLine",
+				"TaskName|DeviceID|InstanceId|ServiceName|Image|ExecutableName|FullPath|FullPathLowerCase|AbsolutePath|LocalPath|TargetIDAbsolutePath|OriginalPath|Path|FileName|KeyPath|ServiceName|URL|Url|EventID|EventId|CommandLine",
 			);
+			const tag = fields.TaskName
+				? "Task"
+				: fields.InstanceId || fields.DeviceID
+					? "USB"
+					: fields.ServiceName
+						? "Service"
+						: "";
 			let found = false;
 			for (const [k, v] of Object.entries(fields)) {
 				if (
@@ -208,11 +230,17 @@ export function decode(name: string, buffer: ArrayBuffer) {
 					skipped++;
 					continue;
 				}
-				add(ts, k, subject || name, "#" + (i + 1), fields);
+				add(
+					ts,
+					tag ? tag + " · " + k : k,
+					subject || name,
+					"#" + (i + 1),
+					fields,
+				);
 				found = true;
 			}
 			if (!found && subject)
-				add("", "Inventory", subject, "#" + (i + 1), fields);
+				add("", tag || "Inventory", subject, "#" + (i + 1), fields);
 			else if (!found) skipped++;
 		}
 	}

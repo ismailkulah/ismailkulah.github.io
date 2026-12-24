@@ -673,12 +673,15 @@ click("openvault", async () => {
 	}
 });
 function forget() {
+	el("f-clear").click();
 	caseworker?.terminate();
 	invalidate();
 	for (const f of document.querySelectorAll<HTMLInputElement>(
 		"#desk input,#desk textarea",
 	))
 		f.value = "";
+	const training = el("f-rule") as HTMLTextAreaElement;
+	training.value = training.defaultValue;
 	report = {};
 	display();
 	write("highlight", "");

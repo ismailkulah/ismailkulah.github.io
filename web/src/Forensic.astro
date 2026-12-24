@@ -2,13 +2,37 @@
 const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 ---
 <div id="forensic" hidden>
-<div class="lead"><small>08　/　WEB FORENSIC LAB</small>
+<div class="lead"><small>08　/　WEB FORENSIC LAB 2.0</small>
 <h2>{t("Dijital izler","Digital traces")}</h2>
 <p>{t("Örnek vakada demo.exe için iki Prefetch zamanı, bir süreç olayı ve aynı saniyeye denk gelen iki silme izi var. LNK zamanı hedef dosyaya aittir. Amcache envanteri tek başına çalıştırma kanıtı sayılmaz.","The example includes two Prefetch times, one process event and two deletion traces in the same second. LNK times refer to the target. Amcache inventory alone does not prove execution.")}</p>
 <button id="f-demo">{t("Örnek vakayı aç","Open sample case")}</button><button id="f-clear">{t("Temizle","Clear")}</button></div>
+<section class="walk">
+<small>01　/　{t("SORUNU SEÇ","CHOOSE A QUESTION")}</small>
+<h3>{t("Neyi öğrenmek istiyorsun?","What do you want to find out?")}</h3>
+<div id="f-guides"></div>
+<article><strong id="f-question"></strong>
+<p id="f-explain"></p>
+<p id="f-expected"></p><button id="f-try">{t("Bu örneği çalıştır","Run this example")}</button>
+<details><summary>{t("Gerçek veriyi nasıl alırım?","How do I collect real data?")} · Windows PowerShell</summary>
+<p>{t("Yalnızca yetkili olduğun Windows sisteminde boş bir çalışma klasörü aç. Burada PowerShell başlat. Bazı sorgular yönetici yetkisi gerektirir. Canlı sistemde komut çalıştırmak iz bırakır. Delil incelemesinde imaj kopyasını tercih et.","Use a new folder on an authorized Windows system. Start PowerShell there. Some commands need elevation. Live collection changes the system. Prefer a forensic image copy.")}</p>
+<pre id="f-command"></pre><button id="f-copy">{t("Komutu kopyala","Copy command")}</button>
+<p>{t("İncelenecek dosya","Input file")} · <strong id="f-format"></strong></p></details>
+</article>
+<div id="f-yara" hidden>
+<label>YARA-X<textarea id="f-rule" rows="5" spellcheck="false">{`rule Training_Marker {
+ strings:
+  $marker = "LAB_MARKER_42"
+ condition:
+  $marker
+}`}</textarea></label>
+<label>{t("Kuralla taranacak dosyayı seç","Select a file to scan")}<input type="file" id="f-scan"/></label></div>
+</section>
+<small>02　/　{t("KOPYAYI İNCELE","EXAMINE A COPY")}</small>
+<p>{t("Her seçim önceki sonuçları değiştirir. İlişkili dosyaları birlikte seç. Bir satıra tıklayarak kaynak alanlarını incele. Örnekler eğitim amaçlıdır.","Each selection replaces prior results. Select related files together. Click a row to inspect original fields. Examples are synthetic.")}</p>
 <label id="f-drop">{t("Dosyaları bırak veya seç","Drop or select files")} · 40 / 32 MiB<input type="file" multiple id="f-file"/></label>
 <details><summary>{t("Desteklenen biçimler ve sınırlar","Supported formats and limits")}</summary>
-<p>{t("Ham LNK başlığı ve StringData, $I v1/v2, kayıt sınırında başlayan $J / .usn V2. CSV, TSV, JSON ve JSONL dışa aktarımları UTF-8 olmalı. Saat dilimi eksikse UTC kabul edilir. En fazla 30.000 iz. Dosyalar bu sekmede işlenir.","Raw LNK header and StringData, $I v1/v2, record-aligned $J / .usn V2. CSV, TSV, JSON and JSONL exports must be UTF-8. Missing zones assume UTC. Up to 30,000 traces. Processed in this tab.")}</p>
+<p>{t("Ham LNK başlığı ve StringData, $I v1/v2, kayıt sınırında başlayan $J / .usn V2/V3. CSV, TSV, JSON ve JSONL dışa aktarımları UTF-8 olmalı. Saat dilimi eksikse UTC kabul edilir. En fazla 30.000 iz. Dosyalar bu sekmede işlenir.","Raw LNK header and StringData, $I v1/v2, record-aligned $J / .usn V2/V3. CSV, TSV, JSON and JSONL exports must be UTF-8. Missing zones assume UTC. Up to 30,000 traces. Processed in this tab.")}</p>
+<p>{t("EVTX XML ilk 16.384 karakterle sınırlı. Registry için ayrılmış NK hücreleri ve ilk 32 küçük değer incelenir. Günlükler uygulanmaz. MFT için 1/2/4 KiB hizalı FILE kayıtları gerekir. Büyük dosyalarda daraltılmış dışa aktarımları kullan.","EVTX XML capped at 16,384 characters. Registry reads allocated NK cells and up to 32 small values without log replay. MFT requires aligned 1/2/4 KiB FILE records. Use scoped exports for large inputs.")}</p>
 <pre>EvtxECmd · TimeCreated / EventId
 PECmd · LastRun / PreviousRun0
 MFTECmd · Created0x10 / LastModified0x30
@@ -20,6 +44,9 @@ Shellbags · AbsolutePath / LastWriteTime</pre></details>
 <p id="f-state" role="status"></p>
 <div id="f-report" hidden>
 <details><summary>SHA-256 · {t("Dosyalar ve hatalar","Files and errors")}</summary><div id="f-files"></div></details>
+<h3>03　/　{t("Zaman çizelgesi","Timeline")}</h3>
+<p>{t("Bir zaman dilimine tıklayarak yakınlaş. Zamansız kayıtlar grafiğe dahil edilmez.","Click a time bucket to zoom. Undated records are excluded from the chart.")}</p>
+<div id="f-bars"></div><small id="f-span"></small>
 <div class="filters">
 <label>{t("Kaynak","Source")}<select id="f-source"></select></label>
 <label>{t("İz türü","Trace type")}<select id="f-kind"></select></label>
@@ -27,12 +54,27 @@ Shellbags · AbsolutePath / LastWriteTime</pre></details>
 <label>{t("Bitiş","To")} UTC<input type="datetime-local" step="1" id="f-to"/></label>
 </div>
 <label>{t("Tüm alanlarda ara","Search all fields")}<input id="f-find" type="search" placeholder="demo.exe"/></label>
-<button id="f-reset">{t("Filtreleri sıfırla","Reset filters")}</button><button id="f-json">JSON ↓</button><button id="f-csv">CSV ↓</button><button id="f-print">PDF / {t("Ekrandakileri yazdır","Print visible rows")}</button>
+<button id="f-reset">{t("Filtreleri sıfırla","Reset filters")}</button><h3>04　/　{t("Vaka raporu","Case report")}</h3>
+<label>{t("Vaka numarası ve analist","Case ID and analyst")}<input id="f-id" autocomplete="off"/></label>
+<label>{t("Bulgu, dayanak ve belirsizlikler","Findings, evidence and limitations")}<textarea rows="3" id="f-notes"></textarea></label>
+<p>{t("Raporlar hassas bilgiler içerebilir. Notlar ve tüm kaynak özetleri JSON raporuna eklenir. Yeni analiz başlatmadan önce kaydet.","Reports may contain sensitive information. JSON includes notes and all source hashes. Save before starting another analysis.")}</p>
+<button id="f-json">JSON ↓</button><button id="f-csv">CSV ↓</button><button id="f-print">PDF / {t("İlk 1000 izi yazdır","Print first 1000 traces")}</button>
 <h3>UTC · <span id="f-count"></span></h3>
 <p id="f-match"></p><div id="f-timeline"></div><button id="f-more">+ 60</button>
 </div>
 </div>
+<pre id="f-paper" hidden></pre>
 <style>
+#f-expected{padding:12px;border-left:3px solid #97ffe2;background:#091924} .walk{margin:20px 0}
+.walk article{padding:18px;margin:12px 0;background:linear-gradient(125deg,#183943,#162439);border-radius:16px;border:1px solid #306357}
+#f-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+#f-guides :global(button){text-align:left;line-height:1.5}
+#f-try{background:#9bf8d1;color:#102531}
+#f-bars{display:flex;gap:3px;align-items:end;padding:10px;background:#07121c;overflow:auto}
+#f-bars :global(button){padding:0;flex:1;min-width:12px;border-radius:5px;margin:0;background:#7de4c1;color:#061521;font-size:.76rem}
+#f-bars :global(button:hover){background:#ffd389}
+@media print{#forensic{display:none!important}#f-paper:not([hidden]){white-space:pre-wrap;max-height:none;overflow:visible;overflow-wrap:anywhere;font:11px/1.45 monospace}}
+
 .lead{padding:22px;background:radial-gradient(ellipse at top right,#16564b,transparent 70%),#112630;border:1px solid #298477;border-radius:18px}
 .lead small,#f-count{color:#84f5cd}
 #f-demo{background:#89eccc;color:#0c2630}

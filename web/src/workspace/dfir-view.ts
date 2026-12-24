@@ -1,3 +1,5 @@
+import { guides, outcomes } from "./guide";
+import { fixture } from "../soc/fixtures";
 import { demoFiles, type Trace } from "./dfir";
 type Evidence = {
 	name: string;
@@ -24,6 +26,57 @@ export function setupForensic() {
 		filtered: Row[] = [];
 	const label = (i: number) => "[" + (i + 1) + "] " + files[i].name;
 	const base = (s: string) => s.split(/[\\/]/).pop()?.toLowerCase() || "";
+	function meaning(r: Row) {
+		const id = r.fields.EventId || r.fields.EventID || r.kind.split(" · ")[1];
+		if (id === "4624")
+			return t(
+				"Başarılı giriş. Hesap, kaynak IP ve oturum türünü kontrol et.",
+				"Successful login. Check account, source IP and logon type.",
+			);
+		if (id === "4625")
+			return t(
+				"Başarısız giriş. Aynı IP ve hesapla tekrar olup olmadığına bak.",
+				"Failed login. Look for repeated attempts from the same IP and account.",
+			);
+		if (id === "4688")
+			return t(
+				"Yeni süreç. Üst süreç ve komut satırını kontrol et.",
+				"New process. Check parent and command line.",
+			);
+		if (r.kind.startsWith("LNK"))
+			return t(
+				"Kısayol hedefinin zaman bilgisi. Kısayolun açıldığını göstermez.",
+				"Target metadata does not establish shortcut execution.",
+			);
+		if (r.kind.startsWith("USN"))
+			return t(
+				"Dosya sistemindeki değişiklik. Aynı birimdeki diğer FRN kayıtlarıyla karşılaştır.",
+				"Filesystem change. Compare FRNs on the same volume.",
+			);
+		if (r.kind.startsWith("Recycle"))
+			return t(
+				"Geri dönüşüm kutusuna taşınma kaydı. Kalıcı silinme anlamına gelmez.",
+				"Recycle metadata does not imply permanent deletion.",
+			);
+		const i = [
+			/EVTX/,
+			/Prefetch|LastRun|PreviousRun/,
+			/Registry/,
+			/MFT/,
+			/Firefox|Chrome|LastVisit/,
+			/Task/,
+			/Service/,
+			/USB/,
+			/YARA/,
+			/PCAP/,
+		].findIndex((pattern) => pattern.test(r.kind));
+		return i < 0
+			? t(
+					"Alanları kaynağıyla karşılaştır. Tek kayıtla karar verme.",
+					"Compare these fields with their source and corroborate them.",
+				)
+			: t(guides[i][5], guides[i][6]);
+	}
 	function draw() {
 		el("timeline").replaceChildren();
 		for (const r of filtered.slice(0, limit)) {
@@ -51,7 +104,19 @@ export function setupForensic() {
 					field("find").value = base(r.subject);
 					filter();
 				};
-				d.append(b, p);
+				const note = document.createElement("p");
+				note.textContent = meaning(r);
+				const pin = document.createElement("button");
+				pin.textContent = t("Rapora ekle", "Add to report");
+				pin.onclick = () => {
+					field("notes").value +=
+						[r.utc || "—", r.kind, r.subject, label(r.source), r.ref].join(
+							" · ",
+						) + "\n";
+					pin.disabled = true;
+					pin.textContent = "✓";
+				};
+				d.append(note, b, pin, p);
 			};
 			el("timeline").append(d);
 		}
@@ -80,6 +145,7 @@ export function setupForensic() {
 				new Set(filtered.map((r) => r.source)).size +
 				t(" kaynak", " sources"),
 		);
+		chart();
 		const links = new Map<string, Set<number>>();
 		for (const r of filtered) {
 			const key = base(r.subject);
@@ -109,12 +175,18 @@ export function setupForensic() {
 	}
 	function clear() {
 		worker?.terminate();
+		worker = undefined;
 		clearTimeout(timer);
 		resetFilters();
 		files = [];
 		rows = [];
 		filtered = [];
 		field("file").value = "";
+		field("scan").value = "";
+		field("id").value = "";
+		field("notes").value = "";
+		scanRule = "";
+		el("bars").replaceChildren();
 		el("report").hidden = true;
 		for (const k of [
 			"state",
@@ -127,9 +199,10 @@ export function setupForensic() {
 		])
 			put(k, "");
 	}
-	function run(input: File[], example = false) {
+	function run(input: File[], example = false, rule = "") {
 		clear();
 		demo = example;
+		scanRule = rule;
 		if (
 			!input.length ||
 			input.length > 40 ||
@@ -143,6 +216,7 @@ export function setupForensic() {
 		});
 		worker = w;
 		const fail = () => {
+			if (w !== worker) return;
 			clear();
 			put(
 				"state",
@@ -206,7 +280,7 @@ export function setupForensic() {
 				(el("kind") as HTMLSelectElement).add(new Option(k, k));
 			filter();
 		};
-		w.postMessage(input);
+		w.postMessage({ files: input, rule });
 	}
 	click("clear", clear);
 	click("demo", () => run(demoFiles(), true));
@@ -236,7 +310,10 @@ export function setupForensic() {
 		setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 	}
 	click("json", () =>
-		save("json", JSON.stringify({ demo, files, rows: filtered }, null, 2)),
+		save(
+			"json",
+			JSON.stringify({ ...report(), demo, files, rows: filtered }, null, 2),
+		),
 	);
 	click("csv", () =>
 		save(
@@ -264,5 +341,135 @@ export function setupForensic() {
 					.join("\r\n"),
 		),
 	);
-	click("print", () => window.print());
+	let scanRule = "",
+		choice = 0;
+	function report() {
+		return {
+			case: field("id").value,
+			notes: field("notes").value,
+			generated: new Date().toISOString(),
+			rule: scanRule,
+			filters: Object.fromEntries(
+				["source", "kind", "from", "to", "find"].map((k) => [
+					k,
+					field(k).value,
+				]),
+			),
+		};
+	}
+	click("print", () => {
+		const paper = el("paper");
+		paper.textContent = [
+			"FORENSIC LAB 2.0   /   UTC",
+			el("state").textContent,
+			t("Vaka ve analist", "Case and analyst") + " · " + (report().case || "—"),
+			report().generated,
+			t("Bulgular ve sınırlar", "Findings and limits") +
+				"\n" +
+				(report().notes || "—"),
+			t("İnceleme kapsamı", "Scope") +
+				"\n" +
+				el("count").textContent +
+				"\n" +
+				el("span").textContent,
+			JSON.stringify(report().filters),
+			scanRule,
+			t("Kaynak dosyalar · SHA-256", "Source files · SHA-256"),
+			...files.map(
+				(f) =>
+					label(f.i) + "  " + f.size + " B  " + f.hash + " " + (f.error || ""),
+			),
+			Math.min(1000, filtered.length) + " / " + filtered.length,
+			...filtered
+				.slice(0, 1000)
+				.map((r) =>
+					[r.utc || "—", r.kind, r.subject, label(r.source), r.ref].join("  "),
+				),
+		].join("\n\n");
+		paper.hidden = false;
+		window.print();
+		paper.hidden = true;
+		paper.textContent = "";
+	});
+	function chart() {
+		const a = filtered.filter((x) => x.utc);
+		el("bars").replaceChildren();
+		put("span", "");
+		if (!a.length) return;
+		const lo = Date.parse(a[0].utc),
+			hi = Date.parse(a[a.length - 1].utc),
+			step = Math.max(1000, Math.ceil((hi - lo + 1) / 16000) * 1000);
+		put("span", a[0].utc + " → " + a[a.length - 1].utc);
+		const bins = Array(Math.floor((hi - lo) / step) + 1).fill(0);
+		for (const r of a) bins[Math.floor((Date.parse(r.utc) - lo) / step)]++;
+		bins.forEach((n, i) => {
+			const b = document.createElement("button"),
+				start = lo + i * step;
+			b.textContent = String(n);
+			b.disabled = !n;
+			b.style.height = 28 + (70 * n) / Math.max(...bins) + "px";
+			b.title = new Date(start).toISOString() + " · " + n;
+			b.setAttribute("aria-label", b.title);
+			b.onclick = () => {
+				field("from").value = new Date(start).toISOString().slice(0, -1);
+				field("to").value = new Date(start + step - 1)
+					.toISOString()
+					.slice(0, -1);
+				filter();
+			};
+			el("bars").append(b);
+		});
+	}
+	function select(i: number) {
+		choice = i;
+		const g = guides[i];
+		put("question", t(g[1], g[2]));
+		put("command", g[3]);
+		put("format", g[4]);
+		put("explain", t(g[5], g[6]));
+		put(
+			"expected",
+			t("Örnekte ne göreceğim? ", "Expected result · ") +
+				t(outcomes[i][0], outcomes[i][1]),
+		);
+		el("yara").hidden = i !== 8;
+		Array.from(el("guides").children).forEach((b, j) =>
+			b.setAttribute("aria-pressed", String(i === j)),
+		);
+		put("copy", t("Komutu kopyala", "Copy command"));
+	}
+	guides.forEach(([name], i) => {
+		const b = document.createElement("button");
+		b.textContent = name;
+		b.onclick = () => select(i);
+		el("guides").append(b);
+	});
+	select(0);
+	click("copy", async () => {
+		try {
+			await navigator.clipboard.writeText(guides[choice][3]);
+			put("copy", "✓");
+		} catch {
+			put("copy", "Ctrl / ⌘ C");
+		}
+	});
+	function scan(file: File, sample = false) {
+		const rule = field("rule").value.trim();
+		if (!rule || rule.length > 50000) {
+			clear();
+			put("state", "YARA-X · 1–50000");
+			return;
+		}
+		run([file], sample, rule);
+	}
+	field("scan").onchange = () => {
+		const f = field("scan").files?.[0];
+		if (f) scan(f);
+	};
+	click("try", () => {
+		if (choice === 8) scan(new File([guides[8][7]], "training.bin"), true);
+		else if (choice === 9)
+			run([new File([fixture("pcap")], "demo.pcap")], true);
+		else run([new File([guides[choice][7]], "demo-" + choice + ".csv")], true);
+	});
 }
