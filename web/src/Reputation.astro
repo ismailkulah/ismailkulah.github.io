@@ -1,0 +1,25 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="rep">
+<small>DNS　 /　CLOUDFLARE SECURITY</small>
+<h3>{t("Canlı alan adı itibarı","Live domain reputation")}</h3>
+<p>{t("Varsayılan olarak kapalı. Cloudflare bağlantı IP’ni ve seçtiğin alan adlarını görür. DNS sorgusu alan adı sahibine ulaşabilir. Hassas veya kişiye özel adları seçme. Site açılmaz.","Off by default. Cloudflare sees your IP and selected names. DNS queries may reach the domain operator. Avoid sensitive or personalized names. No site is opened.")}</p>
+<div id="rep-list"></div>
+<button id="rep-run" disabled>{t("Seçilenleri Cloudflare’a sor","Query selected names via Cloudflare")}</button>
+<button id="rep-test">{t("Yalnızca resmi test adını dene","Run official test only")} · malware.testcategory.com</button>
+<div id="rep-out" aria-live="polite"></div>
+<p>{t("Yerel risk ölçeği · 90/100 filtre engeli, 0/100 engel sinyali yok, — belirsiz. Puan olasılık değildir. Engel görülmemesi güvenlik garantisi vermez. Ana analiz puanı değişmez.","Local risk scale · 90/100 filtered, 0/100 no block signal, — unknown. Not a probability or safety verdict. Main analysis score stays separate.")}</p>
+</div>
+<style>
+#rep{background:#0c1a2b;color:#f0f6ff;border:1px solid #37616b;border-radius:18px;padding:clamp(14px,3vw,26px);margin:20px 0;overflow-wrap:anywhere}
+#rep p,#rep :global(label){color:#bfd1e2;font-size:.9rem}
+#rep small,#rep h3{color:#87efdb}
+#rep-list{max-height:215px;overflow:auto}
+#rep :global(label){display:flex;align-items:center;gap:10px;padding:7px}
+#rep :global(input){width:18px;height:18px;flex:none;accent-color:#79efcf}
+#rep button{max-width:100%;white-space:normal;margin:8px 4px 8px 0;background:#91f5da;color:#082436}
+#rep button:disabled{opacity:.6}
+#rep-out :global(div){padding:10px;border-left:3px solid #79bde5;background:#14283e;margin:6px 0}
+#rep-out :global(.blocked){border-color:#ff967c;color:#ffbea9}
+</style>

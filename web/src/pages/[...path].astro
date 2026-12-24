@@ -29,7 +29,7 @@ const contacts=[['GitHub',p.github],['LinkedIn',p.linkedin],['E-mail',p.email?'m
 ---
 <!doctype html><html lang={l}><head>
 <link rel="icon" href="/icon.svg"/><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'"/>
+<meta http-equiv="Content-Security-Policy" content={`default-src 'self'; connect-src ${["apps/workspace","apps/phishing"].includes(slug)?"https://security.cloudflare-dns.com/dns-query":"'none'"}; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'`}/>
 <title>{title} · {p.name}</title><meta name="description" content={title+' · '+intro}/>
 <link rel="canonical" href={Astro.url}/><link rel="alternate" hreflang={l} href={Astro.url}/><link rel="alternate" hreflang={t('en','tr')} href={new URL(alt,Astro.site)}/>
 <meta property="og:title" content={title+' · '+p.name}/><meta property="og:image" content={new URL('/card.png',Astro.site)}/><meta property="og:url" content={Astro.url}/>

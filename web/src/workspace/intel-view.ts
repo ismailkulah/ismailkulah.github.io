@@ -1,3 +1,4 @@
+import { reputation } from "../reputation";
 import {
 	group,
 	normalize,
@@ -358,6 +359,7 @@ export function setupIntel(
 	function refresh(message = "") {
 		const data = group(sample ? demo : live);
 		reject = data.rejected;
+		reputation(data.rows.map((x) => x.value));
 		rows = data.rows.sort(
 			(a, b) =>
 				Number(matches(b)) - Number(matches(a)) ||

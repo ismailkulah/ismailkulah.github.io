@@ -1,4 +1,5 @@
 ---
+import Reputation from "./Reputation.astro"
 const tr=Astro.props.l==='tr'
 const t=(a:string,b:string)=>tr?a:b
 ---
@@ -31,6 +32,7 @@ const t=(a:string,b:string)=>tr?a:b
 <section id="report" class="panel" hidden>
 <small>04　 /　SOC　·　{t("SEÇİLİ İLETİ","SELECTED MESSAGE")}</small>
 <div class="overview"><div id="score"></div><div><h2 id="verdict" tabindex="-1"></h2><p id="summary"></p><strong id="action"></strong></div></div>
+<Reputation l={Astro.props.l}/>
 <p id="note"></p><p id="explain"></p><p id="scope"></p>
 <div class="metrics"></div>
 <h3>{t("Posta geçidinin bildirdiği sonuçlar","Reported gateway results")}</h3>

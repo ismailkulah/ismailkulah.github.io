@@ -1,4 +1,5 @@
 ---
+import Reputation from "./Reputation.astro"
 const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 ---
 <div id="intel" hidden>
@@ -32,6 +33,7 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <p id="ti-state" role="status"></p>
 </section>
 <section id="ti-results" class="ti-block" hidden>
+<Reputation l={Astro.props.l}/>
 <small>03　 /　{t("İNCELEME","INVESTIGATION")}</small>
 <div id="ti-stats"></div>
 <div class="ti-filters"><label>{t("Ara","Search")}<input id="ti-search" type="search" autocomplete="off"/></label>

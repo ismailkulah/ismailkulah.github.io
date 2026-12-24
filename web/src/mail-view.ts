@@ -1,3 +1,4 @@
+import { reputation } from "./reputation";
 import type { analyze } from "./mail";
 type Report = Awaited<ReturnType<typeof analyze>>;
 const el = (id: string) => document.getElementById(id)!;
@@ -28,6 +29,7 @@ function reset() {
 	worker?.terminate();
 	clearTimeout(timer);
 	report = undefined;
+	reputation([]);
 	reports.length = 0;
 	el("report").hidden = el("batch").hidden = true;
 	for (const k of [
@@ -124,6 +126,7 @@ function show(r: Report) {
 		),
 	);
 	report = r;
+	reputation(r.indicators.map((x) => x.value));
 	for (const id of ["sections", "nodes", "path", "nodeInfo"]) write(id, "");
 	document.querySelector(".metrics")!.replaceChildren();
 	el("report").hidden = false;
