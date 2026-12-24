@@ -20,7 +20,10 @@ const clean = (s: string) =>
 		/[\u202a-\u202e\u2066-\u2069]/g,
 		(c) => "[U+" + c.charCodeAt(0).toString(16) + "]",
 	);
+let closeTransfer = () => {};
 function reset() {
+	closeTransfer();
+	write("transferStatus", "");
 	version++;
 	worker?.terminate();
 	clearTimeout(timer);
@@ -112,6 +115,14 @@ lessons.forEach((l, i) => {
 });
 el("example").onclick = () => load(1);
 function show(r: Report) {
+	closeTransfer();
+	write(
+		"transferStatus",
+		t(
+			"Intel’e yalnızca göstergeler aktarılır. URL sorguları ve kullanıcı bilgileri çıkarılır.",
+			"Only indicators transfer to Intel. URL queries and credentials are removed.",
+		),
+	);
 	report = r;
 	for (const id of ["sections", "nodes", "path", "nodeInfo"]) write(id, "");
 	document.querySelector(".metrics")!.replaceChildren();
@@ -608,4 +619,59 @@ window.addEventListener("afterprint", () => {
 el("pdf").onclick = () => {
 	printReport();
 	window.print();
+};
+
+el("toIntel").onclick = () => {
+	if (!report) return;
+	closeTransfer();
+	const r = report;
+	const items = r.indicators.flatMap((x) => {
+		let value = x.value;
+		if (x.type === "URL") {
+			try {
+				const u = new URL(value);
+				if (!["http:", "https:"].includes(u.protocol)) return [];
+				value = u.origin + u.pathname;
+			} catch {
+				return [];
+			}
+		}
+		return [{ value, source: "Mail · " + r.sha256.slice(0, 12), ref: x.type }];
+	});
+	if (!items.length) {
+		write(
+			"transferStatus",
+			t("Aktarılabilir gösterge yok.", "No transferable indicators."),
+		);
+		return;
+	}
+	const id = "intel-" + crypto.randomUUID();
+	const channel = new BroadcastChannel(id);
+	const sample = !!el("lesson").textContent;
+	const timeout = setTimeout(() => {
+		channel.close();
+		write(
+			"transferStatus",
+			t(
+				"Aktarım tamamlanmadı. Açılır pencere ayarını kontrol et veya JSON dosyasını Intel’e aktar.",
+				"Transfer timed out. Check popup settings or import JSON in Intel.",
+			),
+		);
+	}, 30000);
+	closeTransfer = () => {
+		clearTimeout(timeout);
+		channel.close();
+	};
+	channel.onmessage = ({ data }) => {
+		if (data === "ready") channel.postMessage({ items, sample });
+		if (data === "received") {
+			closeTransfer();
+			write(
+				"transferStatus",
+				t("Intel sekmesine aktarıldı.", "Transferred to Intel."),
+			);
+		}
+	};
+	write("transferStatus", t("Intel sekmesi açılıyor…", "Opening Intel…"));
+	window.open("../workspace/#" + id, "_blank", "noopener,noreferrer");
 };

@@ -1,6 +1,7 @@
-import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { readFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+import { chromium } from "playwright";
+
 mkdirSync("reports", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const p = await browser.newPage();
@@ -35,6 +36,16 @@ for (let i = 0; i < 8; i++) {
 	await p.click("#json");
 	const r = JSON.parse(readFileSync(await (await save).path(), "utf8"));
 	assert.equal(r.route.length, 2);
+	if (i === 2) {
+		const ready = p.context().waitForEvent("page");
+		await p.click("#toIntel");
+		const ti = await ready;
+		await ti.waitForSelector("#ti-list button", { timeout: 18000 });
+		assert.match(await ti.innerText("#ti-list"), /xn--/);
+		assert.doesNotMatch(await ti.innerText("#ti-list"), /next=/);
+		assert.ok(ti.url().endsWith("#intel"));
+		await ti.close();
+	}
 	if (i === 0) assert.equal(r.score, 0);
 	if (i === 1) assert.ok(r.score >= 35);
 	if (i === 2)

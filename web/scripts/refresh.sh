@@ -14,3 +14,6 @@ else
   git -C reports/intel/sigma sparse-checkout set rules
 fi
 node scripts/index-detections.mjs
+if ! (curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --retry 2 https://epss.empiricalsecurity.com/epss_scores-current.csv.gz -o reports/intel/epss.csv.gz && node scripts/epss.mjs); then
+  echo "::warning::EPSS unavailable. Using the dated repository snapshot."
+fi

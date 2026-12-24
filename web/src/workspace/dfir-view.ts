@@ -1,3 +1,4 @@
+import type { Evidence as IntelItem, Transfer } from "./intel";
 import { guides, outcomes } from "./guide";
 import { fixture } from "../soc/fixtures";
 import { demoFiles, type Trace } from "./dfir";
@@ -10,7 +11,7 @@ type Evidence = {
 	error?: string;
 };
 type Row = Trace & { source: number };
-export function setupForensic() {
+export function setupForensic(transfer: Transfer) {
 	const t = (a: string, b: string) =>
 		document.documentElement.lang === "tr" ? a : b;
 	const el = (id: string) => document.getElementById("f-" + id)!;
@@ -309,6 +310,32 @@ export function setupForensic() {
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 	}
+	click("intel", () => {
+		const items: IntelItem[] = [];
+		for (const i of new Set(filtered.map((r) => r.source)))
+			items.push({
+				source: "DFIR · " + label(i),
+				value: files[i].hash,
+				ref: "SHA256",
+			});
+		for (const r of filtered) {
+			const source = "DFIR · " + label(r.source);
+			for (const [k, v] of Object.entries(r.fields))
+				if (
+					/^(url|domain|SourceIp|DestinationIp|ipaddress|sha1|sha256|md5|queryname|remoteip|cve)$/i.test(
+						k,
+					) &&
+					v
+				)
+					items.push({ source, ref: r.ref + " " + k, value: v });
+			if (r.kind.startsWith("PCAP"))
+				for (const end of r.subject.split(" → "))
+					items.push({ source, ref: r.ref, value: end.split(":")[0] });
+			if (["Chrome / Edge", "Firefox"].includes(r.kind))
+				items.push({ source, value: r.subject, ref: r.ref });
+		}
+		transfer(items, demo);
+	});
 	click("json", () =>
 		save(
 			"json",

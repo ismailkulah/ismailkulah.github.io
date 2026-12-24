@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
+import { group, normalize, providers } from "../src/workspace/intel.ts";
+
+for (const v of ["::1", "10.0.0.1", "203.0.113.8", "test.example.org"])
+	assert.deepEqual(providers(normalize(v)), []);
+const enriched = group([
+	{ value: "https://user:pass@example.org/path?q=1", source: "Mail" },
+	{ value: "example.org", source: "DNS" },
+]);
+assert.equal(enriched.rows[0].value, "https://example.org/path");
+assert.equal(enriched.rows[1].sources.size, 2);
+
 import { readFileSync } from "node:fs";
 import { compile, simulate } from "../src/workspace/sigma.ts";
 import { lock, unlock } from "../src/workspace/vault.ts";
+
 const source = JSON.parse(readFileSync("src/workspace/rules.json"));
 const index = JSON.parse(readFileSync("src/detection/index.json"));
 assert.equal(source.length, index.rules.length);

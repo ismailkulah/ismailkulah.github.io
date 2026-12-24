@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
 const b = await chromium.launch({ channel: "chrome" });
 const p = await b.newPage({ viewport: { width: 1440, height: 940 } });
 p.setDefaultTimeout(10000);
@@ -38,6 +39,10 @@ await p.click("[data-tab=case]");
 await p.click("#case-demo");
 await p.waitForSelector("#case-results details");
 assert.match(await p.textContent("#case-results"), /example.org/);
+await p.click("#case-intel");
+await p.waitForSelector("#ti-list button");
+assert.match(await p.innerText("#ti-list"), /example.org/);
+await p.click("[data-tab=case]");
 await p.fill("#notes", "demo-note");
 await p.click("#tovault");
 const key = crypto.randomUUID();
@@ -174,6 +179,33 @@ await p.setInputFiles("#f-file", [
 await p.waitForSelector("#f-timeline summary");
 assert.match(await p.innerText("#f-timeline"), /07:12:11/);
 assert.match(await p.innerText("#f-files"), /USN tail/);
+await p.click("#f-intel");
+assert.match(await p.textContent("#ti-list"), /[a-f0-9]{64}/);
+await p.click("#ti-clear");
+await p.fill(
+	"#indicator",
+	"10.0.0.1\nhttps://user:pass@example.org/path?token=secret",
+);
+await p.click("#ti-add");
+assert.equal(await p.locator("#services a").count(), 0);
+assert.doesNotMatch(await p.textContent("#ti-list"), /secret|pass/);
+for (const [i, re] of [
+	/login.example.org/,
+	/203.0.113.8/,
+	/a{64}/,
+	/CVE-2021-44228/,
+].entries()) {
+	await p.locator("#ti-demos button").nth(i).click();
+	assert.match(await p.textContent("#ti-list"), re);
+}
+await p.locator("#ti-demos button").nth(1).click();
+await p.click("#ti-hunt");
+await p.waitForSelector("#h-list summary");
+assert.equal(await p.locator("#h-list summary").count(), 6);
+await p.click("#h-intel");
+assert.match(await p.innerText("#ti-list"), /203.0.113.8/);
+await p.click("#ti-back");
+assert.match(await p.innerText("#ti-list"), /10.0.0.1/);
 await p.setViewportSize({ width: 375, height: 812 });
 for (const section of [
 	"studio",

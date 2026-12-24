@@ -1,5 +1,7 @@
 import catalog from "../detection/index.json";
-import { hunts, sample, type EventRow, type Hit } from "./hunt";
+import { type EventRow, type Hit, hunts, sample } from "./hunt";
+import type { Evidence, Transfer } from "./intel";
+
 const stories = [
 	[
 		"Winword → PowerShell zincirini kullanıcı eylemiyle karşılaştır.",
@@ -70,7 +72,7 @@ const stories = [
 		"Click an edge for supporting events. Links do not prove causation.",
 	],
 ];
-export function setupHunt() {
+export function setupHunt(transfer: Transfer) {
 	const tr = document.documentElement.lang === "tr",
 		t = (a: string, b: string) => (tr ? a : b);
 	const el = (s: string) => document.getElementById("h-" + s)!;
@@ -410,7 +412,38 @@ export function setupHunt() {
 		limit = saved;
 		filter();
 	});
-	btn("run", () => run());
+	btn("intel", () => {
+		const items: Evidence[] = [];
+		for (const id of new Set(visible.flatMap((x) => x.ids))) {
+			const row = events.get(id)!;
+			for (const k of [
+				"SourceIp",
+				"DestinationIp",
+				"QueryName",
+				"Domain",
+				"SHA256",
+				"URL",
+				"MD5",
+				"SHA1",
+			]) {
+				if (row[k])
+					items.push({
+						value: row[k],
+						source: "Hunt · " + (row.Computer || "?"),
+						ref: "#" + id + " " + k,
+					});
+			}
+		}
+		if (!items.length)
+			return state(
+				t(
+					"Bu bulgularda gösterge yok. Zaman çizelgesini dene.",
+					"No indicators here. Try the timeline.",
+				),
+			);
+		transfer(items, example);
+	});
+	btn("run", () => run(example && field("raw").value === sample()));
 	btn("clear", () => {
 		reset();
 		for (const k of ["file", "raw", "watch", "filter"]) field(k).value = "";
@@ -443,6 +476,51 @@ export function setupHunt() {
 		}
 	};
 	let started = false;
+	document.addEventListener("intel-watch", (event) => {
+		const d = (event as CustomEvent<{ values: string[]; sample: boolean }>)
+			.detail;
+		started = true;
+		const editor = el("editor") as HTMLDetailsElement;
+		editor.open = true;
+		editor.scrollIntoView();
+		if (
+			d.sample &&
+			(field("raw").value || field("watch").value) &&
+			field("raw").value !== sample()
+		) {
+			state(
+				t(
+					"Gerçek günlükleri korumak için örnek aktarılmadı. Önce örnek olayları yükle.",
+					"Sample not imported over your logs. Load the demo first.",
+				),
+			);
+			return;
+		}
+		if (!d.sample && field("raw").value === sample()) {
+			field("raw").value = "";
+			field("watch").value = "";
+		}
+		if (d.sample) field("raw").value = sample();
+		const prior = d.sample
+			? []
+			: field("watch")
+					.value.split(/[\s,;]+/)
+					.filter(Boolean);
+		field("watch").value = [...new Set([...prior, ...d.values])].join("\n");
+		mode = 15;
+		if (field("raw").value.trim()) run(d.sample);
+		else {
+			reset();
+			example = false;
+			state(
+				t(
+					"İzleme listesi hazır. Karşılaştırmak için günlük yükle.",
+					"Watchlist ready. Upload logs to compare.",
+				),
+			);
+		}
+	});
+
 	function start() {
 		if (!started) {
 			started = true;

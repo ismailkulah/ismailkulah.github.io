@@ -1,5 +1,6 @@
 ---
 import Forensic from "./Forensic.astro"
+import Intel from "./Intel.astro"
 import Hunt from "./Hunt.astro"
 import Engineering from "./Engineering.astro"
 const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
@@ -48,10 +49,7 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <p>{t('Teknik önerileri yalnızca bağlantı veya ek varlığına dayanır. Olayı doğrulamadan sınıflandırma.','Technique suggestions reflect link or attachment presence only. Confirm before assigning a technique.')}</p><p id="case-state" role="status"></p><div id="case-results"></div>
 <label>{t('Analist notları ve doğrulanan ATT&CK kimlikleri','Analyst notes and confirmed ATT&CK IDs')}<textarea id="notes" rows="5" autocomplete="off"></textarea></label>
 <button id="report">{t('Açık metin raporu','Plaintext report')} JSON ↓</button><button id="printcase">PDF</button><button id="tovault">{t('Kasaya geç','Go to vault')}</button></div>
-<div id="intel" hidden><small>THREAT INTELLIGENCE</small><h2>CISA KEV</h2><p id="release"></p>
-<label>CVE / {t('Üretici / ürün','Vendor / product')}<input id="kev"/></label><div id="vulns"></div>
-<h3>IOC</h3><p>{t('Harici sorgu yalnızca bağlantıya tıkladığında seçilen IP, alan adı veya SHA-256 değerini sağlayıcıya gönderir.','Opening an external link shares the chosen IP, domain or SHA-256 with that provider.')}</p>
-<input id="indicator" aria-label="IOC" placeholder="example.org"/><div id="services"></div></div>
+<Intel l={Astro.props.l}/>
 <div id="vault" hidden><small>LOCAL / AES-256-GCM</small><h2>{t('Şifreli vaka dosyası','Encrypted case file')}</h2>
 <p>{t('Notlar, vaka raporu ve açık YAML kuralı şifrelenir. Ham dosyalar ve test olayları eklenmez. Parolayı kaybedersen kurtarma yoktur.','Encrypt notes, case report and current YAML. Raw files and test events are excluded. Lost passwords cannot be recovered.')}</p>
 <label>{t('Parola · en az 14 karakter','Password · 14 characters minimum')}<input type="password" id="secret" autocomplete="new-password"/></label>

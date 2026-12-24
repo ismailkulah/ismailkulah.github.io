@@ -36,7 +36,9 @@ const t=(a:string,b:string)=>tr?a:b
 <h3>{t("Posta geçidinin bildirdiği sonuçlar","Reported gateway results")}</h3>
 <div id="authCards" class="metrics"></div>
 <div class="exports"><p>{t("PDF özeti ilk 100 göstergeyi kapsar. JSON ham HTML, özel bağlantılar ve alıcı bilgileri içerebilir. Paylaşmadan önce kontrol et.","PDF includes the first 100 indicators. JSON can contain raw HTML, private links and recipients. Review before sharing.")}</p>
+<button id="toIntel">Threat Intelligence 2.0 ↗</button>
 <button id="pdf">PDF / {t("Yazdır","Print")}</button><button id="json">JSON ↓</button><button id="csv">IOC · CSV ↓</button></div>
+<p id="transferStatus" role="status"></p>
 <h3>{t("İletim rotası","Delivery path")}　→</h3>
 <div id="path"></div><pre id="routeInfo"></pre>
 <h3>{t("Gösterge ilişkileri","Indicator relationships")}</h3>
@@ -59,7 +61,7 @@ const t=(a:string,b:string)=>tr?a:b
 #mail p{font-size:.96rem;line-height:1.65;color:#ccd7ee}
 .panel{background:#111c31;border:1px solid #2b3c59;border-radius:18px;margin-top:15px;padding:clamp(14px,2.6vw,30px)}
 #mail :global(button){background:#1c2b47;color:#eef3ff;border:1px solid #47597b;border-radius:12px;padding:12px 15px;margin:4px;white-space:normal;overflow-wrap:anywhere;font-size:.94rem;max-width:calc(100% - 8px)}
-#mail :global(button:hover),#mail #chooseMail,#mail #inspect{background:#8df0d5;color:#0a2831}
+#mail :global(button:hover),#mail #toIntel,#mail #chooseMail,#mail #inspect{background:#8df0d5;color:#0a2831}
 #mail label{display:block;margin:14px 0}.drop{border:1px dashed #76c9ca;background:#112936;padding:20px;border-radius:15px}
 #mail input,#mail textarea{display:block;margin-top:10px;width:100%;box-sizing:border-box}
 #mail textarea,#mail :global(pre){font:14px/1.6 monospace;background:#091220;color:#dbe6ff;max-height:380px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;overflow:auto}

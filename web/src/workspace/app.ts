@@ -4,7 +4,8 @@ import { setupLab } from "./engineering";
 import index from "../detection/index.json";
 import rules from "./rules.json";
 import license from "./drl.txt?raw";
-import kev from "./kev.json";
+import { setupIntel } from "./intel-view";
+import type { Evidence } from "./intel";
 import { lock, unlock } from "./vault";
 const tr = document.documentElement.lang === "tr";
 const t = (a: string, b: string) => (tr ? a : b);
@@ -475,62 +476,7 @@ click("rulelink", () => {
 		tab("studio");
 	}
 });
-write("release", kev.date + " · " + kev.items.length + " CVE");
-function intel() {
-	write("vulns", "");
-	const list = kev.items.filter((a) =>
-		a.join(" ").toLowerCase().includes(value("kev").toLowerCase()),
-	);
-	write("vulns", list.length + " · " + t("İlk 50", "First 50"));
-	for (const a of list.slice(0, 50)) {
-		detail("vulns", a[0] + " · " + a[1] + " " + a[2], a.slice(3).join("\n"));
-		link(
-			el("vulns").lastElementChild as HTMLElement,
-			"NVD",
-			"https://nvd.nist.gov/vuln/detail/" + encodeURIComponent(a[0]),
-		);
-	}
-}
-field("kev").oninput = intel;
-function lookup() {
-	const v = value("indicator").trim();
-	const out = el("services");
-	out.replaceChildren();
-	const ip =
-		/^(\d{1,3}\.){3}\d{1,3}$/.test(v) && v.split(".").every((x) => +x <= 255);
-	const hash = /^[a-f\d]{64}$/i.test(v);
-	if (!ip && !hash && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(v)) return;
-	link(
-		out,
-		"VirusTotal",
-		"https://www.virustotal.com/gui/" +
-			(ip ? "ip-address" : hash ? "file" : "domain") +
-			"/" +
-			v,
-	);
-	link(
-		out,
-		"OTX",
-		"https://otx.alienvault.com/indicator/" +
-			(ip ? "IPv4" : hash ? "file" : "domain") +
-			"/" +
-			v,
-	);
-	if (ip) {
-		link(out, "AbuseIPDB", "https://www.abuseipdb.com/check/" + v);
-		link(out, "GreyNoise", "https://viz.greynoise.io/ip/" + v);
-	}
-	if (hash)
-		link(out, "MalwareBazaar", "https://bazaar.abuse.ch/sample/" + v + "/");
-	if (!ip && !hash)
-		link(out, "URLhaus", "https://urlhaus.abuse.ch/host/" + v + "/");
-	link(
-		out,
-		"ThreatFox",
-		"https://threatfox.abuse.ch/browse.php?search=ioc%3A" + v,
-	);
-}
-field("indicator").oninput = lookup;
+const transfer = setupIntel(tab, download);
 let report: Record<string, unknown> = {},
 	caseworker: Worker | undefined;
 function display() {
@@ -549,19 +495,25 @@ function display() {
 			};
 			el("case-results").append(btn);
 		}
-	if (Array.isArray(report.iocs))
-		for (const x of report.iocs
-			.filter((i) => /^(IPv4|DNS|SHA-256) /.test(i.value))
-			.slice(0, 12)) {
-			const btn = document.createElement("button");
-			btn.textContent = x.value + " → Intel";
-			btn.onclick = () => {
-				field("indicator").value = x.value.split(" ")[1];
-				lookup();
-				tab("intel");
-			};
-			el("case-results").append(btn);
-		}
+	if (Array.isArray(report.iocs) && report.iocs.length) {
+		const btn = document.createElement("button");
+		btn.id = "case-intel";
+		btn.textContent =
+			t("Vaka göstergelerini aktar", "Transfer case indicators") + " → Intel";
+		btn.onclick = () => {
+			const items: Evidence[] = [];
+			for (const x of report.iocs as { value: string; files: string[] }[]) {
+				if (!/^(IPv[46]|URL|DNS|SHA-256|SHA-1|MD5) /.test(x.value)) continue;
+				for (const file of x.files)
+					items.push({
+						source: "Case · " + file,
+						value: x.value.split(" ")[1],
+					});
+			}
+			transfer(items, !!report.training);
+		};
+		el("case-results").append(btn);
+	}
 	for (const [k, v] of Object.entries(report))
 		detail(
 			"case-results",
@@ -602,6 +554,7 @@ function investigate(demo: boolean) {
 		clearTimeout(timeout);
 		if (!e.data) return fail();
 		report = e.data;
+		report.training = demo;
 		display();
 		write("case-state", demo ? "Demo" : "✓");
 		w.terminate();
@@ -686,7 +639,7 @@ function forget() {
 	display();
 	write("highlight", "");
 	write("difference", "");
-	write("services", "");
+	el("ti-clear").click();
 	write("case-state", "");
 }
 click("forget", () => {
@@ -697,7 +650,6 @@ addEventListener("pagehide", forget);
 search();
 load();
 matrix();
-intel();
 const hash = location.hash.slice(1);
 if (hash.startsWith("rule-")) {
 	const i = index.rules.findIndex(
@@ -708,8 +660,8 @@ if (hash.startsWith("rule-")) {
 		load();
 	}
 }
-setupForensic();
-setupHunt();
+setupForensic(transfer);
+setupHunt(transfer);
 setupLab(() => tab("engineering"));
 tab(
 	[
@@ -724,3 +676,31 @@ tab(
 		? hash
 		: "studio",
 );
+
+if (/^intel-[a-f0-9-]{36}$/.test(hash)) {
+	tab("intel");
+	history.replaceState(null, "", "#intel");
+	const channel = new BroadcastChannel(hash);
+	write(
+		"ti-state",
+		t("Phishing Analyzer bekleniyor…", "Waiting for Phishing Analyzer…"),
+	);
+	const deadline = setTimeout(() => {
+		channel.close();
+		write(
+			"ti-state",
+			t(
+				"Aktarım süresi doldu. Mail ekranından tekrar dene.",
+				"Transfer expired. Retry from the mail screen.",
+			),
+		);
+	}, 30000);
+	channel.onmessage = ({ data }) => {
+		if (!Array.isArray(data?.items)) return;
+		clearTimeout(deadline);
+		transfer(data.items, !!data.sample);
+		channel.postMessage("received");
+		channel.close();
+	};
+	channel.postMessage("ready");
+}

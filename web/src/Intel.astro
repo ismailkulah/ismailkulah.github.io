@@ -1,0 +1,83 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="intel" hidden>
+<header class="ti-hero">
+<div><small>04　 /　THREAT INTELLIGENCE 2.0</small>
+<h2>{t("Göstergeleri ilişkilendir","Connect the evidence")}</h2>
+<p>{t("Bir e-postadaki alan adı başka hangi kayıtlarda geçiyor? Kaynakları birleştir, eşleşmeleri incele ve izleme listesi oluştur.","Where else did a mail domain appear? Combine sources, investigate matches and build a watchlist.")}</p>
+<a href="../phishing/">Phishing Analyzer Pro ↗</a></div>
+<svg viewBox="0 0 190 180" aria-hidden="true">
+<g fill="none" stroke="#479baa">{[32,54,77].map(r=><circle cx="95" cy="90" r={r}/>)}<path d="M18 90H172M95 13V167M30 48L160 132M30 132L160 48" stroke-dasharray="3 6"/></g>
+<g class="pulse"><path d="M95 90L95 13A77 77 0 0 1 149 35Z" fill="#66f9eb" opacity=".22"/><path d="M95 90L149 35" stroke="#77ffed" stroke-width="2"/></g>
+<g fill="#b4ffef">{[[95,90],[132,51],[38,109],[103,121],[154,97]].map(([x,y])=><circle cx={x} cy={y} r="4"/>)}</g></svg>
+</header>
+<section class="ti-block">
+<small>01　 /　{t("REHBERLİ VAKALAR","GUIDED CASES")}</small>
+<p>{t("Örnekler ayrı bir listede çalışır. Gerçek verilerine dönmek için Çalışmama dön düğmesini kullan.","Samples run separately. Return to your own indicators with Back to work.")}</p>
+<div id="ti-demos"></div>
+<p id="ti-guide"></p><button id="ti-back" hidden>{t("Çalışmama dön","Back to work")}</button>
+</section>
+<section class="ti-block">
+<small>02　 /　{t("VERİ EKLE","ADD EVIDENCE")}</small>
+<label>{t("Kaynak etiketi","Source label")}<input id="ti-source" maxlength="60" autocomplete="off" placeholder="DNS · LAB-07"/></label>
+<label>{t("Her satıra bir gösterge yapıştır","Paste one indicator per line")}<textarea id="indicator" rows="4" spellcheck="false" autocomplete="off" placeholder="hxxps://portal[.]example[.]org/login&#10;203.0.113.8&#10;CVE-2021-44228"></textarea></label>
+<button id="ti-add">{t("Listeye ekle","Add indicators")} ↗</button><button id="ti-clear">{t("Listeyi temizle","Clear list")}</button>
+<details><summary>{t("Dosya veya yerel istihbarat listesi yükle","Import files or a local intelligence feed")}</summary>
+<p>{t("TXT, value sütunlu CSV, Phishing Analyzer JSON ve basit STIX eşitlik göstergeleri. En fazla 1 MB ve toplam 5.000 giriş. URL kullanıcı bilgileri, sorgu parametreleri ve parçalar atılır. Yollar hassas veri içerebilir.","TXT, CSV with a value column, Phishing Analyzer JSON or simple STIX equality indicators. 1 MB per file, 5,000 inputs total. URL credentials, queries and fragments are removed. Paths can still be sensitive.")}</p>
+<label>{t("Kanıt dosyaları","Evidence files")}<input id="ti-import" type="file" accept=".txt,.csv,.json" multiple/></label>
+<label>{t("Karşılaştırma listesi · mevcut listeyi değiştirir","Reference feed · replaces current feed")}<input id="ti-feed" type="file" accept=".txt,.csv,.json"/></label>
+<p>{t("Eşleşme sadece yüklediğin listenin aynı değeri içerdiğini gösterir. Dosyalar bu sekmede işlenir.","A match only means the same value occurs in your feed. Files stay in this tab.")}</p>
+</details>
+<p id="ti-state" role="status"></p>
+</section>
+<section id="ti-results" class="ti-block" hidden>
+<small>03　 /　{t("İNCELEME","INVESTIGATION")}</small>
+<div id="ti-stats"></div>
+<div class="ti-filters"><label>{t("Ara","Search")}<input id="ti-search" type="search" autocomplete="off"/></label>
+<label>{t("Filtre","Filter")}<select id="ti-filter"></select></label></div>
+<div id="ti-list"></div><button id="ti-more">+ 50</button>
+<article id="ti-focus">
+<small id="ti-type"></small><h3 id="ti-value"></h3>
+<p id="ti-desc"></p><div id="ti-graph"></div><pre id="ti-ref"></pre>
+<div id="ti-related"></div>
+<p id="ti-tip"></p>
+<div id="services"></div>
+</article>
+<button id="ti-hunt">Threat Hunting →</button><button id="ti-json">JSON ↓</button><button id="ti-csv">CSV ↓</button><button id="ti-pdf">PDF ≤ 500</button>
+<p>{t("Aktarım ve raporlar filtrelenmiş listeyi kullanır. Threat Hunting, IP, alan adı ve SHA-256 değerlerini izleme listesine ekler.","Exports use filtered rows. Threat Hunting adds IPs, domains and SHA-256 values to its watchlist.")}</p>
+</section>
+<section class="ti-block" id="ti-kev">
+<small>04　 /　VULNERABILITY INTELLIGENCE</small><h3>CISA KEV × FIRST EPSS</h3><p id="release"></p>
+<p>{t("KEV bilinen istismarı, EPSS önümüzdeki 30 gün için tahmini istismar olasılığını gösterir. Düşük EPSS, KEV kaydını geçersiz kılmaz. Katalogda bulunmamak güvenlik garantisi değildir.","KEV records known exploitation. EPSS estimates exploitation probability over the next 30 days. Low EPSS does not invalidate a KEV entry. Absence is not an all-clear.")} <a href="https://www.first.org/epss/data" rel="noreferrer" target="_blank">FIRST ↗</a> · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noreferrer" target="_blank">CISA ↗</a></p>
+<label>CVE / {t("Üretici / ürün","Vendor / product")}<input id="kev" placeholder="CVE-2021-44228"/></label>
+<button id="ti-sort" aria-pressed="false">EPSS ↓</button><div id="vulns"></div>
+</section>
+</div>
+<article id="ti-paper" hidden></article>
+<style>
+.ti-hero{display:grid;grid-template-columns:minmax(0,1fr) 23%;align-items:center;padding:clamp(16px,3vw,30px);background:radial-gradient(ellipse at 100% 40%,#135469,transparent 62%),linear-gradient(140deg,#162946,#0d2435);border:1px solid #306674;border-radius:20px}
+.ti-hero svg{width:100%}.pulse{transform-origin:95px 90px;animation:scan 8s linear infinite}@keyframes scan{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+#intel small{color:#7de8e1;letter-spacing:.09em}
+.ti-hero h2{font-size:clamp(1.5rem,3.5vw,2.5rem);line-height:1.12;margin:12px 0;letter-spacing:-.04em}
+.ti-block{background:#121e33;border:1px solid #304861;padding:clamp(12px,2vw,24px);border-radius:18px;margin-top:14px}
+#ti-demos,#ti-stats,.ti-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr));gap:7px;margin:15px 0}
+#ti-demos :global(button),#ti-list :global(button){text-align:left;background:#192e46;border:1px solid #375875;white-space:pre-line;overflow-wrap:anywhere;min-width:0;color:#e0f3ff}
+#ti-list{max-height:265px;overflow:auto}
+#ti-list :global(button){width:calc(100% - 6px);display:block;font:14px/1.6 monospace}
+#ti-stats :global(div){background:#0d182c;border-radius:14px;padding:14px}
+#ti-stats :global(b){display:block;color:#82ede3;font-size:1.65rem}
+#ti-focus{margin:14px 0;background:linear-gradient(130deg,#18364b,#10172c);border:1px solid #306478;padding:16px;border-radius:16px}
+#ti-focus h3{margin:.6em 0;font-size:1.1rem}
+#ti-graph{overflow:auto}
+#ti-graph :global(svg){display:block;width:100%;min-width:440px}
+#ti-graph :global(g){cursor:pointer}
+#ti-graph :global(g:hover rect),#ti-graph :global(g:focus rect){stroke:white}
+#ti-guide:not(:empty){border-left:3px solid #ffcf90;padding:12px;background:#182b40}
+#ti-add,#ti-hunt{background:#91f2df;color:#092335}
+#ti-list :global(button[aria-pressed=true]),#ti-demos :global(button[aria-pressed=true]){background:#87ece1;color:#071d32}
+#ti-ref{padding:12px;max-height:200px}
+#services :global(a){display:inline-block;padding:9px}
+@media(max-width:600px){.ti-hero{display:block}.ti-hero svg{display:none}}
+@media print{#intel{display:none!important}#ti-paper{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}}
+</style>
