@@ -15,3 +15,5 @@ GitHub oturumu, Pages ayarları, secret scanning ve uzak CI doğrulanmadı. Hugo
 Cloudflare Security DNS · Phishing ve Intel alan adı kontrolü varsayılan olarak kapalı. Seçim başına en fazla 10 ad, ayrı filtre skoru. Test için node tests/reputation.mjs yalnızca resmi test alan adını sorgular.
 
 Vulnerability Intelligence Center · /apps/workspace/#vic · 45 günlük NVD yayını ve tüm KEV kapsamı. Değişen kayıtlar ve EPSS dahil. UTC 03.17, 09.17, 15.17, 21.17. Manuel yayın da yenilemeyi zorunlu tutar. Hata halinde önceki dağıtım korunur. node tests/vic.mjs ile doğrula.
+
+VIC 2.0 · NVD 2002 ve sonraki yıllık dosyalardan 1999 ve sonrası CVE kimlikleri. Güncel pano ayrı. Yayın için bash scripts/refresh.sh ardından npm run build çalıştırılır. public/vic-data üretilir ve depoya eklenmez. JSON, CSV, yazdırma, yerel takip ve üçlü karşılaştırma. Test için node tests/archive.mjs.

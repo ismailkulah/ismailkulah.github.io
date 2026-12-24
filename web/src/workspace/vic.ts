@@ -1,3 +1,4 @@
+import { setupArchive, lookupArchive } from "./archive";
 import raw from "./vic.txt?raw";
 import kev from "./kev.json";
 import epss from "./epss.json";
@@ -221,7 +222,10 @@ export function open(
 ) {
 	send = transfer;
 	if (ready) {
-		if (id) show(id);
+		if (id) {
+			show(id);
+			lookupArchive(id);
+		}
 		return;
 	}
 	const now = Date.now(),
@@ -341,6 +345,8 @@ export function open(
 			}),
 		);
 	el("body").hidden = false;
+	setupArchive(send, download);
 	ready = true;
-	show(id);
+	show();
+	if (id) lookupArchive(id);
 }

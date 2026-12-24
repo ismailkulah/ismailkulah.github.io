@@ -19,15 +19,17 @@ for (const line of gunzipSync(readFileSync(root + "epss.csv.gz"), {
 }
 const data = new Map(),
 	dates = {};
+import { mkdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+const archive = new Map();
 function add(c) {
 	if (
 		!/^CVE-\d{4}-\d{4,}$/.test(c.id) ||
 		!Number.isFinite(Date.parse(c.published))
 	)
 		throw Error("Invalid NVD record");
-	if (!keys.has(c.id) && Date.parse(c.published + "Z") < +now - 45 * day)
-		return;
-	if (data.get(c.id)?.modified > c.lastModified) return;
+
+	if (archive.get(c.id)?.modified > c.lastModified) return;
 	const metrics = c.metrics || {};
 	const scores = [
 		"cvssMetricV40",
@@ -36,17 +38,35 @@ function add(c) {
 		"cvssMetricV2",
 	].flatMap((k) => metrics[k] || []);
 	const metric = scores.find((x) => x.type === "Primary") || scores[0];
-	const products = new Set();
+	const products = new Set(),
+		versions = new Set();
 	function visit(n) {
 		for (const m of n.cpeMatch || []) {
 			if (!m.vulnerable) continue;
-			const [, , , v, p] = m.criteria.split(":");
+			const [, , , v, p, version, update] = m.criteria.split(/(?<!\\):/);
+			const span = [
+				m.versionStartIncluding && ">= " + m.versionStartIncluding,
+				m.versionStartExcluding && "> " + m.versionStartExcluding,
+				m.versionEndIncluding && "<= " + m.versionEndIncluding,
+				m.versionEndExcluding && "< " + m.versionEndExcluding,
+			]
+				.filter(Boolean)
+				.join(" · ");
+			versions.add(
+				[
+					v,
+					p,
+					span ||
+						[version, update].filter((x) => x && x !== "*").join(" ") ||
+						"*",
+				].join(" / "),
+			);
 			if (v && p) products.add((v + " / " + p).replaceAll("_", " "));
 		}
 		for (const child of n.nodes || n.children || []) visit(child);
 	}
 	for (const n of c.configurations || []) visit(n);
-	data.set(c.id, {
+	const row = {
 		id: c.id,
 		published: c.published,
 		modified: c.lastModified,
@@ -58,7 +78,31 @@ function add(c) {
 		products: [...products],
 		summary: c.descriptions?.find((d) => d.lang === "en")?.value.slice(0, 380),
 		epss: epss.get(c.id),
+	};
+	const cwe = [
+		...new Set(
+			(c.weaknesses || []).flatMap((w) => w.description.map((d) => d.value)),
+		),
+	];
+	const links = (c.references || [])
+		.filter(
+			(r) =>
+				r.tags?.some((tag) =>
+					["Patch", "Vendor Advisory", "Release Notes"].includes(tag),
+				) &&
+				!r.tags.includes("Exploit") &&
+				/^https:\/\//i.test(r.url),
+		)
+		.map((r) => r.url);
+	archive.set(c.id, {
+		...row,
+		cwe,
+		versions: [...versions],
+		links: [...new Set(links)],
+		summary: c.descriptions?.find((d) => d.lang === "en")?.value,
 	});
+	if (keys.has(c.id) || Date.parse(c.published + "Z") >= +now - 45 * day)
+		data.set(c.id, row);
 }
 // NVD pretty-printed feeds can exceed V8's maximum string size. Parse one validated record at a time.
 async function load(tag) {
@@ -99,7 +143,11 @@ async function load(tag) {
 	if (++count !== total || total < 1) throw Error("Incomplete NVD " + tag);
 	console.log(tag, count);
 }
-for (const tag of [year - 1, year, "modified"]) await load(tag);
+for (const tag of [
+	...Array.from({ length: year - 2001 }, (_, i) => 2002 + i),
+	"modified",
+])
+	await load(tag);
 let n = 0;
 for (;;) {
 	const path = root + (n ? "nvdkev" + n : "nvdkev") + ".json";
@@ -144,3 +192,38 @@ writeFileSync(
 	JSON.stringify({ checked: now, dates, items }),
 );
 console.log("VIC", items.length, dates);
+const out = "public/vic-data/";
+mkdirSync(out, { recursive: true });
+const years = {},
+	blocks = new Map(),
+	sizes = {};
+for (const r of archive.values()) {
+	const [, y, num] = r.id.split("-");
+	(years[y] ??= []).push([
+		num,
+		r.score,
+		r.epss,
+		r.cwe,
+		r.products,
+		r.status,
+		r.published.slice(0, 10),
+	]);
+	const key = y + "-" + Math.floor(Number(num) / 500);
+	if (!blocks.has(key)) blocks.set(key, []);
+	blocks.get(key).push(r);
+}
+function save(key, rows) {
+	const bytes = gzipSync(JSON.stringify(rows), { level: 5 });
+	writeFileSync(out + key + ".bin", bytes);
+	return bytes.length;
+}
+for (const [key, rows] of blocks) save(key, rows);
+for (const [y, rows] of Object.entries(years))
+	sizes[y] = [rows.length, save(y, rows)];
+if (!years["1999"] || !archive.has("CVE-2014-0160") || archive.size < 250000)
+	throw Error("Incomplete archive");
+writeFileSync(
+	out + "index.json",
+	JSON.stringify({ checked: now, total: archive.size, sizes }),
+);
+console.log("Archive", archive.size, "IDs", blocks.size, "blocks");

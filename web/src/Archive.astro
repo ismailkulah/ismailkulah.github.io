@@ -1,0 +1,47 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<section id="archive">
+<div class="tag">1999　→　{t("BUGÜN","TODAY")}　 /　 NVD</div>
+<h3>{t("Tüm CVE arşivi","Full CVE archive")}</h3>
+<div id="ar-meta"></div>
+<p>{t("Tam CVE numarası diğer filtreleri atlayarak tek paket açar. Ürün ve üretici aramaları NVD’nin yapılandırılmış CPE alanlarını kullanır. Eksik eşlemelerde numarayla ara.","An exact ID bypasses filters and loads one block. Product and vendor searches use NVD CPE fields. Search by ID when mappings are missing.")}</p>
+<form id="ar-form">
+<label>{t("CVE numarası","CVE ID")}<input id="ar-id" placeholder="CVE-2014-0160" maxlength="30" autocomplete="off"/></label>
+<div class="fields">
+<label>{t("CVE yılı","ID year")}<select id="ar-year"><option value="">{t("Tüm yıllar","All years")}</option></select></label>
+<label>{t("Üretici","Vendor")}<input id="ar-vendor" placeholder="OpenSSL" maxlength="80"/></label>
+<label>{t("Ürün","Product")}<input id="ar-product" placeholder="openssl" maxlength="80"/></label>
+<label>CWE<input id="ar-cwe" placeholder="CWE-125" maxlength="32"/></label>
+<label>CVSS ≥<input id="ar-cvss" type="number" min="0" max="10" step="any"/></label>
+<label>EPSS % ≥<input id="ar-epss" type="number" min="0" max="100" step="any"/></label>
+</div>
+<button id="ar-run" type="submit">{t("Arşivde ara","Search archive")} ↗</button>
+<button id="ar-clear" type="button">{t("Temizle","Reset")}</button>
+<button id="ar-follow" type="button">☆ {t("Ürün filtresini izle","Watch product filter")}</button>
+</form>
+<div id="ar-examples"></div>
+<p id="ar-note"></p>
+<details open><summary>★ {t("Bu tarayıcıdaki izleme listem","Watchlist on this browser")}</summary><div id="ar-watch"></div></details>
+<p id="ar-status" role="status"></p>
+<div id="ar-list"></div>
+<div id="ar-pages"></div>
+<div id="ar-card"></div>
+<div id="ar-compare"></div>
+<div id="ar-exports" hidden><p>{t("Açık kayıt ve karşılaştırmaya eklenenler","Open record and comparison entries")}</p><button id="ar-csv">CSV ↓</button><button id="ar-json">JSON ↓</button><button id="ar-print">PDF ↓</button></div>
+</section>
+<style>
+#archive{padding:clamp(14px,2.5vw,28px);background:linear-gradient(125deg,#142a42,#111d34 70%);border:1px solid #3f6379;border-radius:20px;margin-bottom:20px;overflow-wrap:anywhere}
+#archive .tag,#ar-note,#ar-status,#ar-meta{color:#83efd5;font:14px/1.6 monospace}
+#archive h3{font-size:1.65rem;margin:8px 0}
+.fields,#ar-compare :global(.columns){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+#archive label{display:block;font-size:.85rem;color:#cfddf4}
+#archive input,#archive select{box-sizing:border-box;width:100%;min-width:0;display:block;background:#081623;border:1px solid #395373;color:white;padding:10px;border-radius:10px;margin:6px 0 12px}
+#ar-run{background:#82efd3;color:#082635}
+#ar-list :global(button){display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#archive :global(article){background:#0c172c;padding:16px;border-left:3px solid #71dbc8;border-radius:12px;margin:12px 0;min-width:0}
+#archive :global(p){white-space:pre-line}
+#archive :global(a){display:block;padding:5px}
+#archive :global(h4){color:#83efd5;font-size:1.15rem;margin:5px 0}
+#archive :global(button:hover){box-shadow:0 0 0 1px #83efd5}
+</style>

@@ -37,6 +37,8 @@ const routes = [
 		"uuid",
 	].map((id) => "apps/" + id + "/"),
 ];
+import { existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 const allowed = new Set([
 	"404.html",
 	"robots.txt",
@@ -48,6 +50,43 @@ const allowed = new Set([
 	"card.png",
 	...routes.flatMap((r) => [r + "index.html", "en/" + r + "index.html"]),
 ]);
+if (existsSync("dist/vic-data/index.json")) {
+	const meta = JSON.parse(readFileSync("dist/vic-data/index.json"));
+	allowed.add("vic-data/index.json");
+	let count = 0;
+	function load(key) {
+		const file = "vic-data/" + key + ".bin";
+		allowed.add(file);
+		return JSON.parse(
+			gunzipSync(readFileSync("dist/" + file), { maxOutputLength: 64000000 }),
+		);
+	}
+	for (const [y, [n]] of Object.entries(meta.sizes)) {
+		assert.match(y, /^\d{4}$/);
+		const index = load(y);
+		assert.equal(index.length, n);
+		const ids = new Set(),
+			keys = new Set();
+		for (const [num] of index) {
+			assert.match(num, /^\d{4,}$/);
+			ids.add("CVE-" + y + "-" + num);
+			keys.add(y + "-" + Math.floor(Number(num) / 500));
+		}
+		assert.equal(ids.size, n);
+		for (const key of keys)
+			for (const row of load(key)) {
+				assert.equal(
+					key,
+					y + "-" + Math.floor(Number(row.id.split("-")[2]) / 500),
+				);
+				assert.ok(ids.delete(row.id));
+				count++;
+			}
+		assert.equal(ids.size, 0);
+	}
+	assert.equal(count, meta.total);
+	console.log("Verified CVEs", count);
+}
 for (const entry of readdirSync("dist", {
 	recursive: true,
 	withFileTypes: true,
