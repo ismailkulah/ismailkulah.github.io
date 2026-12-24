@@ -3,128 +3,83 @@ const tr=Astro.props.l==='tr'
 const t=(a:string,b:string)=>tr?a:b
 ---
 <div id="mail">
-<section class="intake">
-<small>EML / MIME · 10 MiB</small>
-<h2>{t('İletiyi incele','Inspect a message')}</h2>
-<p>{t('Dosyayı buraya bırak veya başlıkları aşağıya yapıştır. Analiz cihazında kalır. Bağlantılar açılmaz, görseller yüklenmez.','Drop a file here or paste headers below. Analysis stays on this device. Links and images are never loaded.')}</p>
-<label>{t('Orijinal e-posta','Original message')} <input type="file" accept=".eml,message/rfc822" id="eml"/></label>
-<label>{t('Başlıklar veya tam ileti kaynağı','Headers or full message source')}<textarea id="source" rows="6" spellcheck="false" autocomplete="off" placeholder="From: …&#10;Subject: …&#10;Received: …"></textarea></label>
-<button id="inspect" class="btn">{t('Analiz et','Analyze')} ↗</button>
-<button id="example">{t('Örnek yükle','Load example')}</button>
-<button id="wipe">{t('Temizle','Clear')}</button>
-<div role="status" id="progress"></div>
+<header class="radar">
+<div><small>IK　/　MAIL INTELLIGENCE　 •　 LOCAL</small>
+<h2>{t('Şüpheli postayı incele','Investigate suspicious mail')}</h2>
+<p>{t("E-postayı açmadan rotasını izle, bağlantıları çöz ve ekleri incele. İleti bu sekmede işlenir. Uzak görseller ve bağlantılar açılmaz.","Trace delivery, unpack links and examine files locally. Messages stay in this tab. Remote content is never opened.")}</p><button id="chooseMail">{t("Dosya seç","Choose files")} ↗</button><button id="pasteMail">{t("Başlık yapıştır","Paste headers")}</button><button id="trainMail">{t("Örnekleri gör","See examples")} ↓</button></div>
+<svg viewBox="0 0 200 180" aria-hidden="true"><g fill="none" stroke="#85c5ff" opacity=".52">{[47,62,78].map(r=><circle cx="100" cy="90" r={r}/>)}<path d="M10 90H190M100 0V180" stroke-dasharray="3 7"/></g><g class="orbit" fill="#9cf7df"><circle cx="100" cy="12" r="4"/><circle cx="162" cy="90" r="5"/><circle cx="53" cy="90" r="3"/></g><rect x="65" y="65" width="70" height="50" rx="9" fill="#162844" stroke="#a1f8e3" stroke-width="3"/><path d="M67 69 100 94 133 69" fill="none" stroke="#a1f8e3" stroke-width="3"/></svg>
+</header>
+<section class="panel">
+<small>01　 /　{t("ÖRNEK POSTA KUTUSU","TRAINING INBOX")}</small>
+<p>{t("Bir örnek seç. Analiz otomatik başlar ve önceki sonuçların yerini alır.","Choose a sample to run it and replace previous results.")}</p>
+<div id="lessons"></div><p id="lesson"></p>
 </section>
-<section id="report" hidden>
-<small>MAIL / 01</small><h2 id="verdict" tabindex="-1"></h2>
-<p id="action"></p><p id="scope"></p>
+<section class="panel">
+<small>02　 /　EML + MSG　·　20 {t("ileti","messages")}　·　10 MiB / Σ 25 MiB</small>
+<label class="drop">{t("Postaları buraya bırak veya seç","Drop or select messages")}<input id="eml" type="file" multiple accept=".msg,.eml,message/rfc822"/></label>
+<label>{t("Veya orijinal başlıkları ya da tam mail kaynağını yapıştır","Or paste original headers or full source")}<textarea rows="5" id="source" autocomplete="off" spellcheck="false" placeholder="From: …&#10;Subject: …&#10;Received: …"></textarea></label>
+<details><summary>YARA-X　 /　{t("İsteğe bağlı ek taraması","Optional attachment scan")}</summary>
+<p>{t("Kuralı girip Analiz et’e bas. Yalnızca çözümlenmiş ek baytları taranır. ZIP içindeki dosyalar ayrı taranmaz.","Enter rules and analyze. Scans decoded attachment bytes only, not individual ZIP members.")}</p>
+<label>YARA-X<textarea id="mailRule" rows="5" spellcheck="false"></textarea></label>
+<button id="loadRule">{t("Eğitim kuralı","Training rule")}</button></details>
+<button id="inspect">{t("Analiz et","Analyze")} ↗</button><button id="example">{t("Örnek yükle","Load example")}</button><button id="wipe">{t("Temizle","Clear")}</button>
+<details><summary>{t("Kapsam ve okuma sınırları","Scope and limits")}</summary>
+<p>{t("EML için MIME parçaları, MSG için okunabilen Outlook alanları kullanılır. Yalnızca RTF içeren gövdeler eksik kalabilir. Başlık yapıştırıldığında ekleri ve gövdeyi göremeyiz. Alan adı benzerlik kontrolü sınırlı bir marka listesine dayanır. Görsel başına bir QR aranır. ZIP dizininde en fazla 500 kayıt okunur. Şifreli içerik, makro ve betikler çalıştırılmaz.","EML uses MIME parts. MSG uses available Outlook fields and may omit RTF-only bodies. Headers alone contain no body or attachments. Brand matching uses a limited list. One QR per supported image, up to 500 ZIP directory entries. No scripts or macros are run.")}</p></details>
+<p id="progress" role="status"></p>
+</section>
+<section id="batch" class="panel" hidden><small>03　 /　{t("İLETİLER","MESSAGES")}</small><div id="queue"></div><pre id="shared"></pre><button id="all">{t("Toplu JSON","Batch JSON")} ↓</button></section>
+<section id="report" class="panel" hidden>
+<small>04　 /　SOC　·　{t("SEÇİLİ İLETİ","SELECTED MESSAGE")}</small>
+<div class="overview"><div id="score"></div><div><h2 id="verdict" tabindex="-1"></h2><p id="summary"></p><strong id="action"></strong></div></div>
+<p id="note"></p><p id="explain"></p><p id="scope"></p>
 <div class="metrics"></div>
-<div class="exports"><p>{t('PDF özeti adresleri ve bulguları içerebilir. Tam JSON ayrıca ileti metnini, HTML kaynağını ve özel bağlantıları içerir. Paylaşmadan önce kontrol et.','PDF summaries may include addresses and findings. Full JSON includes body, HTML source and private links. Review before sharing.')}</p>
-<button id="pdf">{t('Özeti yazdır / PDF','Print summary / PDF')}</button>
-<button id="json">{t('Tam JSON indir','Download full JSON')}</button></div>
-<div id="sections"></div>
-</section></div>
-<script>
-import type {analyze} from './mail'
-type Report=Awaited<ReturnType<typeof analyze>>
-const el=(id:string)=>document.getElementById(id)!
-const file=el('eml') as HTMLInputElement
-const source=el('source') as HTMLTextAreaElement
-const tr=document.documentElement.lang==='tr'
-const t=(a:string,b:string)=>tr?a:b
-let worker:Worker|undefined,report:Report|undefined,version=0,timer=0
-function reset(){
- version++;worker?.terminate();clearTimeout(timer);report=undefined
- el('report').hidden=true
- for(const id of ['progress','sections','action','scope','verdict'])el(id).replaceChildren()
- document.querySelector('.metrics')!.replaceChildren()
-}
-function clear(){reset();source.value='';file.value=''}
-el('wipe').onclick=clear
-addEventListener('pagehide',clear)
-file.onchange=()=>{reset();source.value='';el('progress').textContent=file.files?.[0]?.name||''}
-source.oninput=()=>{reset();file.value=''}
-el('mail').ondragover=e=>e.preventDefault()
-el('mail').ondrop=e=>{e.preventDefault();if(e.dataTransfer?.files.length){file.files=e.dataTransfer.files;file.dispatchEvent(new Event('change'))}}
-el('example').onclick=()=>{
- clear()
- source.value=['From: Support <support@example.org>','Reply-To: other@example.net','Subject: Urgent','Authentication-Results: mx.example.org; dmarc=fail; spf=softfail','Received: from relay.example.org by mx.example.org with ESMTP; Tue, 15 Dec 2026 10:00:00 +0000','Content-Type: text/html; charset=utf-8','','<a href="https://other.invalid/">https://example.org/</a>'].join('\n')
-}
-function show(r:Report){
- report=r
- el('report').hidden=false
- el('verdict').textContent=r.verdict
- el('action').textContent=r.action
- el('scope').textContent=r.scope+' · '+r.limits
- const section=(title:string,rows:string[],open=false)=>{
- const d=document.createElement('details')
- d.open=open
- const h=document.createElement('summary')
- h.textContent=title
- d.append(h)
- for(const row of rows.length?rows:[t('Kayıt yok','No records')]){
- const p=document.createElement('pre')
- p.textContent=row.replace(/[\u202a-\u202e\u2066-\u2069]/g,c=>'[U+'+c.charCodeAt(0).toString(16)+']')
- d.append(p)
- }
- el('sections').append(d)
- }
- const findings=t('Bulgular','Findings'),links=t('Bağlantılar ve kaynaklar','Links and resources'),files=t('Ekler','Attachments'),route=t('İletim sırası · ilk → son','Route · first → last')
- for(const [title,n] of [[findings,r.findings.length],[links,r.links.length],[files,r.files.length],['Received',r.route.length]]){
- const p=document.createElement('div');p.textContent=n+' · '+title;document.querySelector('.metrics')!.append(p)
- }
- const fmt=(obj:object)=>Object.entries(obj).filter(([,v])=>v!=null).map(([k,v])=>k+' · '+(typeof v==='string'?v:JSON.stringify(v,null,2))).join('\n')
- section(findings,r.findings.sort((a,b)=>b.level-a.level).map(x=>(x.level===2?t('Yüksek','High'):t('İncele','Review'))+' — '+x.reason+'\n'+x.evidence),true)
- section(t('İleti kimliği','Identity'),[fmt({generatedUTC:r.generatedUTC,sha256:r.sha256,bytes:r.bytes,...r.identity})],true)
- section('SPF / DKIM / DMARC / ARC',r.auth.map(fmt),true)
- section(route,r.route.map(fmt))
- section(links,r.links.map(fmt))
- section(files,r.files.map(fmt))
- section(t('Tüm başlıklar','All headers'),r.headers.map(h=>h.originalKey+': '+h.value))
- section(t('İleti metni','Message text'),[r.text].filter(Boolean))
- section('HTML · '+t('kaynak','source'),[r.html].filter(Boolean))
- el('verdict').focus()
-}
-el('inspect').onclick=async()=>{
- reset()
- const ticket=version
- const fail=()=>{reset();el('progress').textContent=t('Analiz tamamlanamadı. Tek bir geçerli .eml veya başlık kullan. Sınırlar 10 MiB, 300 MIME parçası, 1000 bağlantı ve 100 bulgu.','Analysis failed. Use a valid .eml or headers. Limits are 10 MiB, 300 MIME parts, 1000 links and 100 findings.')}
- try{
- const f=file.files?.[0]
- if(file.files!.length>1||f&&(!/\.eml$/i.test(f.name)||f.size>10485760)||source.value.length>10485760)return fail()
- const raw=f?await f.arrayBuffer():new TextEncoder().encode(source.value).buffer
- if(ticket!==version)return
- el('progress').textContent=t('İnceleniyor…','Analyzing…')
- worker=new Worker(new URL('./mail.worker.ts',import.meta.url),{type:'module'})
- timer=window.setTimeout(fail,15000)
- worker.onerror=fail
- worker.onmessage=e=>{if(ticket!==version)return;reset();if(e.data)show(e.data);else fail()}
- worker.postMessage({raw,tr},[raw])
- }catch{fail()}
-}
-el('pdf').onclick=()=>window.print()
-el('json').onclick=()=>{
- if(!report)return
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
- a.download='mail-'+report.sha256.slice(0,12)+'.json'
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-}
-</script>
+<h3>{t("Posta geçidinin bildirdiği sonuçlar","Reported gateway results")}</h3>
+<div id="authCards" class="metrics"></div>
+<div class="exports"><p>{t("PDF özeti ilk 100 göstergeyi kapsar. JSON ham HTML, özel bağlantılar ve alıcı bilgileri içerebilir. Paylaşmadan önce kontrol et.","PDF includes the first 100 indicators. JSON can contain raw HTML, private links and recipients. Review before sharing.")}</p>
+<button id="pdf">PDF / {t("Yazdır","Print")}</button><button id="json">JSON ↓</button><button id="csv">IOC · CSV ↓</button></div>
+<h3>{t("İletim rotası","Delivery path")}　→</h3>
+<div id="path"></div><pre id="routeInfo"></pre>
+<h3>{t("Gösterge ilişkileri","Indicator relationships")}</h3>
+<p>{t("İlk 60 düğümden birini seçerek kaynak alanını ve ilişkili hedefleri gör.","Select any of the first 60 nodes to see sources and destinations.")}</p>
+<div id="network"></div><div class="map"><strong>✉　IOC</strong><div id="nodes"></div></div><pre id="nodeInfo"></pre>
+<div id="sections"></div></section></div>
+<article id="paper" hidden></article>
+<script src="./mail-view.ts"></script>
 <style>
-.intake{border:1px dashed var(--accent);border-radius:24px;padding:clamp(16px,4vw,42px);background:#9474ff09}
-#mail label{display:block;margin:20px 0}
-#mail input{display:block;margin:12px 0;width:100%;box-sizing:border-box}
-#mail button{margin:6px 2px}
-#progress{margin-top:14px;overflow-wrap:anywhere}
-.metrics{display:flex;flex-wrap:wrap;gap:12px}
-.metrics :global(div){background:#9474ff19;padding:16px;border-radius:12px}
-#sections :global(details){border-bottom:1px solid var(--line);padding:20px 0}
-#sections :global(summary){font-weight:750;cursor:pointer}
-#sections :global(pre){white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace;border-left:2px solid var(--accent);background:#9474ff08;max-height:420px}
+#network{overflow:auto;background:#0b1427;border-radius:18px}
+#network :global(svg){width:100%;min-width:560px;display:block}
+#network :global(g[role=button]){cursor:pointer}
+#network :global(g[role=button]:hover rect),#network :global(g[role=button]:focus rect){stroke:#fff;stroke-width:2px}
+#shared:empty{display:none}
+#mail{--fg:#f2f5ff;--line:#394666;--accent:#97f1da;--muted:#bdcde1;--bg:#10192d;color:var(--fg);background:#0b1222;padding:clamp(10px,2vw,25px);border-radius:26px;overflow-wrap:anywhere;color-scheme:dark}
+.radar{display:grid;grid-template-columns:1fr 22%;align-items:center;padding:clamp(15px,3vw,36px);background:radial-gradient(ellipse at 90% 50%,#244969,transparent 55%),linear-gradient(125deg,#241e45,#112038);border-radius:19px}
+.radar svg{width:100%}.orbit{transform-origin:100px 90px;animation:spin 19s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.orbit{animation:none}}
+#mail small,#mail strong{color:var(--accent)}
+#mail h2{margin:.55em 0;font-size:clamp(1.4rem,3vw,2.35rem);letter-spacing:-.04em}
+#mail p{font-size:.96rem;line-height:1.65;color:#ccd7ee}
+.panel{background:#111c31;border:1px solid #2b3c59;border-radius:18px;margin-top:15px;padding:clamp(14px,2.6vw,30px)}
+#mail :global(button){background:#1c2b47;color:#eef3ff;border:1px solid #47597b;border-radius:12px;padding:12px 15px;margin:4px;white-space:normal;overflow-wrap:anywhere;font-size:.94rem;max-width:calc(100% - 8px)}
+#mail :global(button:hover),#mail #chooseMail,#mail #inspect{background:#8df0d5;color:#0a2831}
+#mail label{display:block;margin:14px 0}.drop{border:1px dashed #76c9ca;background:#112936;padding:20px;border-radius:15px}
+#mail input,#mail textarea{display:block;margin-top:10px;width:100%;box-sizing:border-box}
+#mail textarea,#mail :global(pre){font:14px/1.6 monospace;background:#091220;color:#dbe6ff;max-height:380px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;overflow:auto}
+#lessons,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
+#lessons :global(button),#queue :global(button){text-align:left}
+#queue :global(button){display:block;width:100%}
+#mail :global(details){border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:10px}
+#mail :global(summary){cursor:pointer;font-weight:700}
+#lesson:not(:empty),#note:not(:empty){padding:12px;border-left:3px solid var(--accent);background:#162c39}
+.metrics :global(div){padding:14px;border:1px solid #425477;margin:4px;border-radius:12px}
+.overview,.map{display:flex;align-items:center;gap:20px;margin:18px 0}
+#score{display:grid;place-items:center;width:108px;height:108px;flex-shrink:0;border-radius:50%;background:radial-gradient(closest-side,#111c31 83%,transparent 85%),conic-gradient(var(--tone) var(--rating),#273554 0);font:bold 32px monospace;color:var(--tone)}
+#nodes{min-width:0;max-height:265px;overflow:auto;border-left:2px solid #548c98;padding-left:8px;flex:1}
+#nodes :global(button),#path :global(button){text-align:left;display:block;font:13px/1.5 monospace}
+#path{border-left:2px dashed #8299cb;padding-left:10px}
+#mail #scope,#mail #explain{font-size:.85rem}
+@media(max-width:620px){.radar{display:block}.radar svg{display:none}.overview,.map{display:block}#score{width:85px;height:85px}#mail :global(button){padding:10px}}
 @media print{
-.intake,.exports,#sections :global(details:nth-child(n+4)),:global(main>a),:global(main>small){display:none}
-#sections :global(details::details-content){content-visibility:visible!important}
-#sections :global(pre){max-height:none;overflow:visible}
-}
+#paper :global(h2){border-bottom:2px solid #147d79;padding-bottom:12px;color:#172940;font:700 24px sans-serif}
+#paper :global(h3){color:#126d69;font:700 15px sans-serif;break-after:avoid}
+#paper :global(p){border-left:2px solid #b8cad6;padding-left:12px;font:12px/1.5 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#mail,:global(main>a),:global(main>small){display:none!important}#paper:not([hidden]){display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace;background:white;color:black;max-height:none;overflow:visible}}
 </style>

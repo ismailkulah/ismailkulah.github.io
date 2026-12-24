@@ -6,10 +6,10 @@ export const catalog = [
 	[
 		"phishing",
 		"EML",
-		"Phishing analizi",
-		"Phishing analysis",
-		"E-posta, başlık ve ek raporu",
-		"Email, header and attachment report",
+		"Phishing Analyzer Pro",
+		"Phishing Analyzer Pro",
+		"EML, MSG, QR ve ek incelemesi",
+		"EML, MSG, QR and attachment review",
 	],
 	[
 		"time",

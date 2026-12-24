@@ -4,7 +4,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 mkdirSync("reports", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const p = await browser.newPage();
-p.setDefaultTimeout(5000);
+p.setDefaultTimeout(18000);
 p.on("pageerror", console.error);
 p.on("console", (m) => {
 	if (m.type() === "error") console.error(m.text());
@@ -16,6 +16,68 @@ p.on("request", (r) => {
 await p.goto(
 	(process.env.MAIL_TEST_SITE || "http://127.0.0.1:4321") + "/apps/phishing/",
 );
+await p.locator(".radar").scrollIntoViewIfNeeded();
+await p.screenshot({ path: "reports/mail-pro.png" });
+for (let i = 0; i < 8; i++) {
+	await p.locator("#lessons button").nth(i).click();
+	await p.waitForFunction(
+		() =>
+			document.querySelector("#progress").textContent.includes(" / ") ||
+			document.querySelector("#progress").textContent.includes("tamamlanamadı"),
+	);
+	await p.waitForFunction(
+		() =>
+			!document.querySelector("#report").hidden ||
+			document.querySelector("#progress").textContent.includes("tamamlanamadı"),
+	);
+	assert.ok(await p.isVisible("#report"), "Demo " + i);
+	const save = p.waitForEvent("download");
+	await p.click("#json");
+	const r = JSON.parse(readFileSync(await (await save).path(), "utf8"));
+	assert.equal(r.route.length, 2);
+	if (i === 0) assert.equal(r.score, 0);
+	if (i === 1) assert.ok(r.score >= 35);
+	if (i === 2)
+		assert.ok(
+			r.links.some((x) => x.type.startsWith("redirect")) &&
+				r.indicators.some((x) => x.value.includes("xn--")),
+		);
+	if (i === 3) assert.equal(r.files[0].qr, "https://qr.invalid/verify");
+	if (i === 4) assert.ok(r.files[0].pdf.includes("/OpenAction"));
+	if (i === 5) assert.equal(r.files[0].entries.length, 2);
+	if (i === 6) assert.deepEqual(r.files[0].yara, ["Lab_Marker"]);
+	if (i === 7) assert.ok(r.score < 35);
+}
+const { burn } = await import("@kenjiuno/msgreader/lib/Burner.js");
+const bytes = burn([
+	{ name: "Root Entry", type: 5, length: 0, children: [1, 2] },
+	...["0037", "1000"].map((key) => ({
+		name: "__substg1.0_" + key + "001F",
+		type: 2,
+		length: 8,
+		binaryProvider: () => Uint8Array.from(Buffer.from("Demo", "utf16le")),
+	})),
+]);
+await p.setInputFiles("#eml", [
+	{
+		name: "message.msg",
+		mimeType: "application/octet-stream",
+		buffer: Buffer.from(bytes),
+	},
+	{
+		name: "bad.eml",
+		mimeType: "message/rfc822",
+		buffer: Buffer.from("broken"),
+	},
+]);
+await p.click("#inspect");
+await p.waitForSelector("#queue button:nth-child(2)");
+assert.match(
+	await p.innerText("#queue"),
+	/Demo/,
+	await p.innerText("#progress"),
+);
+assert.match(await p.innerText("#queue"), /⚠/);
 await p.click("#example");
 await p.click("#inspect");
 await p.waitForSelector("#report");
@@ -66,6 +128,15 @@ assert.equal(report.route[0].by, "local.example.org");
 assert.equal(report.identity.subject, "İsmail");
 assert.ok(report.auth[0].results.includes("dmarc=fail"));
 assert.equal(report.links.length, 2);
+assert.equal(report.mime.tree.length, 3);
+await p.locator("#network g").first().press("Enter");
+assert.ok(await p.innerText("#nodeInfo"));
+const csv = p.waitForEvent("download");
+await p.click("#csv");
+assert.match(readFileSync(await (await csv).path(), "utf8"), /other.invalid/);
+await p.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+assert.match(await p.textContent("#paper"), /PHISHING ANALYZER PRO/);
+await p.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 assert.deepEqual(requests, []);
 await p.pdf({ path: "reports/mail.pdf" });
 await p.setViewportSize({ width: 375, height: 800 });
