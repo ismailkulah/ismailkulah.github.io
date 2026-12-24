@@ -1,0 +1,46 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="forensic" hidden>
+<div class="lead"><small>08　/　WEB FORENSIC LAB</small>
+<h2>{t("Dijital izler","Digital traces")}</h2>
+<p>{t("Örnek vakada demo.exe için iki Prefetch zamanı, bir süreç olayı ve aynı saniyeye denk gelen iki silme izi var. LNK zamanı hedef dosyaya aittir. Amcache envanteri tek başına çalıştırma kanıtı sayılmaz.","The example includes two Prefetch times, one process event and two deletion traces in the same second. LNK times refer to the target. Amcache inventory alone does not prove execution.")}</p>
+<button id="f-demo">{t("Örnek vakayı aç","Open sample case")}</button><button id="f-clear">{t("Temizle","Clear")}</button></div>
+<label id="f-drop">{t("Dosyaları bırak veya seç","Drop or select files")} · 40 / 32 MiB<input type="file" multiple id="f-file"/></label>
+<details><summary>{t("Desteklenen biçimler ve sınırlar","Supported formats and limits")}</summary>
+<p>{t("Ham LNK başlığı ve StringData, $I v1/v2, kayıt sınırında başlayan $J / .usn V2. CSV, TSV, JSON ve JSONL dışa aktarımları UTF-8 olmalı. Saat dilimi eksikse UTC kabul edilir. En fazla 30.000 iz. Dosyalar bu sekmede işlenir.","Raw LNK header and StringData, $I v1/v2, record-aligned $J / .usn V2. CSV, TSV, JSON and JSONL exports must be UTF-8. Missing zones assume UTC. Up to 30,000 traces. Processed in this tab.")}</p>
+<pre>EvtxECmd · TimeCreated / EventId
+PECmd · LastRun / PreviousRun0
+MFTECmd · Created0x10 / LastModified0x30
+Registry · KeyPath / LastWriteTimestamp
+Amcache · FullPath / SHA1
+Shimcache · Path / LastModifiedTimeUTC
+Jump Lists · Path / LastModified
+Shellbags · AbsolutePath / LastWriteTime</pre></details>
+<p id="f-state" role="status"></p>
+<div id="f-report" hidden>
+<details><summary>SHA-256 · {t("Dosyalar ve hatalar","Files and errors")}</summary><div id="f-files"></div></details>
+<div class="filters">
+<label>{t("Kaynak","Source")}<select id="f-source"></select></label>
+<label>{t("İz türü","Trace type")}<select id="f-kind"></select></label>
+<label>{t("Başlangıç","From")} UTC<input type="datetime-local" step="1" id="f-from"/></label>
+<label>{t("Bitiş","To")} UTC<input type="datetime-local" step="1" id="f-to"/></label>
+</div>
+<label>{t("Tüm alanlarda ara","Search all fields")}<input id="f-find" type="search" placeholder="demo.exe"/></label>
+<button id="f-reset">{t("Filtreleri sıfırla","Reset filters")}</button><button id="f-json">JSON ↓</button><button id="f-csv">CSV ↓</button><button id="f-print">PDF / {t("Ekrandakileri yazdır","Print visible rows")}</button>
+<h3>UTC · <span id="f-count"></span></h3>
+<p id="f-match"></p><div id="f-timeline"></div><button id="f-more">+ 60</button>
+</div>
+</div>
+<style>
+.lead{padding:22px;background:radial-gradient(ellipse at top right,#16564b,transparent 70%),#112630;border:1px solid #298477;border-radius:18px}
+.lead small,#f-count{color:#84f5cd}
+#f-demo{background:#89eccc;color:#0c2630}
+#f-drop{display:block;border:1px dashed #578384;padding:18px;margin-top:18px;border-radius:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px;margin-top:18px}
+.filters label{min-width:0}
+#f-timeline{border-left:2px solid #396961;padding-left:18px}
+#f-timeline :global(summary){white-space:pre-line;color:#c4eedf;font-family:monospace;line-height:1.8}
+#f-timeline :global(summary::marker){color:#79f6cd}
+@media print{.lead,.filters,#f-drop,label,button{display:none!important}}
+</style>

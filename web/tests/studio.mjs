@@ -107,3 +107,14 @@ assert.equal(
 	readEvents("Timestamp,DeviceName\n2026-01-01T00:00:00+03:00,PC")[0].utc,
 	"2025-12-31T21:00:00.000Z",
 );
+const { demoFiles, decode } = await import("../src/workspace/dfir.ts");
+const artifacts = demoFiles();
+for (const [i, f] of artifacts.entries()) {
+	const buf = await f.arrayBuffer();
+	const traces = decode(f.name, buf).rows;
+	assert.equal(traces.length, i === 4 ? 2 : 1);
+	assert.ok(traces.every((r) => r.subject.endsWith("demo.exe")));
+	if (i < 3) assert.throws(() => decode(f.name, buf.slice(0, 32)));
+	if (i === 1) assert.equal(traces[0].kind, "USN · Delete");
+	if (i === 2) assert.equal(traces[0].utc, "2026-01-12T09:05:00.000Z");
+}

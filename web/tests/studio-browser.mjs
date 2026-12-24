@@ -104,6 +104,40 @@ await p.waitForSelector("#h-list summary");
 assert.match(await p.innerText("#h-list"), /<b>text/);
 await p.click("#h-demo");
 await p.waitForSelector("#h-list summary");
+await p.click("[data-tab=forensic]");
+await p.click("#f-demo");
+await p.waitForSelector("#f-timeline summary");
+assert.equal(await p.locator("#f-timeline summary").count(), 7);
+assert.match(
+	await p.locator("#f-timeline summary").first().innerText(),
+	/TargetCreated/,
+);
+await p.selectOption("#f-source", "3");
+assert.equal(await p.locator("#f-timeline summary").count(), 1);
+const traceDownload = p.waitForEvent("download");
+await p.click("#f-json");
+const traceReport = JSON.parse(
+	(await (await (await traceDownload).createReadStream()).toArray()).join(""),
+);
+assert.equal(traceReport.rows.length, 1);
+assert.equal(traceReport.files[3].hash.length, 64);
+await p.setInputFiles("#f-file", [
+	{
+		name: "bad.usn",
+		mimeType: "application/octet-stream",
+		buffer: Buffer.from([1, 2, 3]),
+	},
+	{
+		name: "a.csv",
+		mimeType: "text/csv",
+		buffer: Buffer.from(
+			"TimeCreated,Image\n2026-01-01T10:12:11+03:00,test.exe",
+		),
+	},
+]);
+await p.waitForSelector("#f-timeline summary");
+assert.match(await p.innerText("#f-timeline"), /07:12:11/);
+assert.match(await p.innerText("#f-files"), /USN tail/);
 await p.setViewportSize({ width: 375, height: 812 });
 for (const section of [
 	"studio",
@@ -113,6 +147,7 @@ for (const section of [
 	"vault",
 	"engineering",
 	"hunt",
+	"forensic",
 ]) {
 	await p.click("[data-tab=" + section + "]");
 	assert.ok(

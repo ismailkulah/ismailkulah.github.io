@@ -1,3 +1,4 @@
+import { setupForensic } from "./dfir-view";
 import { setupHunt } from "./hunt-view";
 import { setupLab } from "./engineering";
 import index from "../detection/index.json";
@@ -704,10 +705,19 @@ if (hash.startsWith("rule-")) {
 		load();
 	}
 }
+setupForensic();
 setupHunt();
 setupLab(() => tab("engineering"));
 tab(
-	["hunt", "engineering", "case", "intel", "vault", "matrix"].includes(hash)
+	[
+		"forensic",
+		"hunt",
+		"engineering",
+		"case",
+		"intel",
+		"vault",
+		"matrix",
+	].includes(hash)
 		? hash
 		: "studio",
 );
