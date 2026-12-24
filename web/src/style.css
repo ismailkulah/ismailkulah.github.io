@@ -371,3 +371,10 @@ body:has(#vic-print)>:not(#vic-print){display:none!important}
 #vic-print{display:block!important;color:black;background:white;overflow-wrap:anywhere}
 #vic-print p{white-space:pre-line}
 }
+#incident-print{display:none}
+@media print{
+body:has(#incident-print)>:not(#incident-print){display:none!important}
+#incident-print{display:block!important;background:white;color:black;overflow-wrap:anywhere}
+#incident-print p{white-space:pre-line;break-inside:avoid;font-size:10pt;border-bottom:1px solid #ccd5de;padding-bottom:8px}
+#incident-print h2{break-after:avoid;font-size:16pt}
+}

@@ -1,3 +1,4 @@
+import { submit, logs } from "./investigation";
 import catalog from "../detection/index.json";
 import { type EventRow, type Hit, hunts, sample } from "./hunt";
 import type { Evidence, Transfer } from "./intel";
@@ -412,6 +413,18 @@ export function setupHunt(transfer: Transfer) {
 		limit = saved;
 		filter();
 	});
+	btn("soc", () =>
+		submit(
+			logs(
+				[...new Set(visible.flatMap((x) => x.ids))].map(
+					(id) => events.get(id)!,
+				),
+				"Threat Hunting",
+				visible,
+			),
+			example,
+		),
+	);
 	btn("intel", () => {
 		const items: Evidence[] = [];
 		for (const id of new Set(visible.flatMap((x) => x.ids))) {

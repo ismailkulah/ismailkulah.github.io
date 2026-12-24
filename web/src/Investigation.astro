@@ -1,0 +1,97 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="investigation" hidden>
+<div class="ih">
+<svg aria-hidden="true" viewBox="0 0 230 160">
+<g fill="none" stroke="#54a3ba"><circle cx="115" cy="80" r="74" opacity=".35"/><circle cx="115" cy="80" r="46"/><path d="M12 58L75 33L115 80L204 36M12 58L115 80L164 130L204 36M115 80L50 128L75 33" stroke-dasharray="4 4"/></g>
+<g fill="#92f2d1"><circle cx="12" cy="58" r="5"/><circle cx="75" cy="33" r="6"/><circle cx="204" cy="36" r="5"/><circle cx="164" cy="130" r="7"/><circle cx="50" cy="128" r="4"/></g>
+<circle cx="115" cy="80" r="14" fill="#ffac84"/><circle class="wave" cx="115" cy="80" r="24" fill="none" stroke="#ffaf82"/>
+</svg>
+<small>10　/　SOC INVESTIGATION CENTER</small>
+<h2>{t("Olay inceleme","Incident investigation")}</h2>
+<p>{t("Bir kanıt seç, ilişkili kayıtları takip et ve hangi bulguların doğrulanması gerektiğini belirle.","Select evidence, follow linked events and identify what needs verification.")}</p>
+<span>●　{t("Yerel oturum","Local session")}　 /　UTC</span>
+</div>
+<section>
+<small>01　 /　{t("REHBERLİ VAKALAR","GUIDED CASES")}</small>
+<div id="ic-examples"></div>
+<p id="ic-guide"></p>
+<button id="ic-back" hidden>← {t("Çalışmama dön","Back to work")}</button>
+</section>
+<section id="ic-input">
+<small>02　 /　{t("KANIT EKLE","ADD EVIDENCE")}</small>
+<p>{t("EML, MSG, Phishing Analyzer JSON, Hunt ve Forensic Lab JSON, CSV, JSONL veya satır başına bir gösterge. 20 dosya, toplam 10 MB. Metin başına 5 MB. Zaman için ISO 8601 ve saat dilimi kullan. Sekmeyi kapatmadan rapor al.","EML, MSG, Phishing Analyzer JSON, Hunt and Forensic Lab JSON, CSV, JSONL or one indicator per line. 20 files, 10 MB total. 5 MB per text. Use ISO 8601 timestamps with offsets. Export before closing.")}</p>
+<input aria-label="Evidence" id="ic-files" type="file" multiple/>
+<textarea id="ic-text" aria-label="CSV / IOC" rows="3" spellcheck="false" autocomplete="off" placeholder={"Timestamp,Computer,User,QueryName\n2026-01-12T09:01:00Z,LAB-07,ada,login.example.org"}></textarea>
+<button id="ic-add">{t("Analiz et ve ekle","Analyze and append")}</button>
+<button id="ic-clear">{t("Oturumu temizle","Clear session")}</button>
+<a href="../phishing/" target="_blank" rel="noreferrer">Phishing Analyzer ↗</a>
+</section>
+<p id="ic-status" role="status"></p>
+<div id="ic-result" hidden>
+<section>
+<small id="ic-mode"></small>
+<label>{t("Vaka adı","Case name")}<input id="ic-name" maxlength="110" autocomplete="off"/></label>
+<div id="ic-stats"></div>
+<div id="ic-bar"><div></div></div>
+<p>{t("Puan inceleme önceliğidir. Her koşul bir kez sayılır. Eşleşme, saldırı veya nedensellik kanıtı değildir. Sıfır puan güvenlik garantisi vermez.","Triage score. Each rule counts once. A match cannot establish attack or causation. Zero does not guarantee safety.")}</p>
+<div id="ic-reasons"></div>
+<div id="ic-mitre"></div>
+</section>
+<section>
+<small>03　 /　{t("İLİŞKİ HARİTASI","EVIDENCE MAP")}</small>
+<p>{t("Bir düğümü seçerek zaman çizelgesini daralt. Ortadaki değer bağlantıyı, kenarlar kaynakları gösterir.","Select a node to filter the timeline. The center shows the shared entity, the sides show evidence.")}</p>
+<label>{t("Gösterge, kullanıcı veya cihaz","Indicator, user or device")}<select id="ic-key"></select></label>
+<div id="ic-map"></div>
+<div id="ic-links"></div>
+</section>
+<section>
+<small>04　 /　{t("ZAMAN ÇİZELGESİ","TIMELINE")}　 UTC</small>
+<input type="search" id="ic-search" aria-label="Search timeline" placeholder={t("IP, hash, kaynak veya olay ara","Find IP, hash, source or event")}/>
+<button id="ic-reset">{t("Tüm olaylar","All events")}</button><button id="ic-intel">Threat Intel →</button><button id="ic-hunt">Threat Hunting →</button>
+<p id="ic-count"></p><div id="ic-events"></div><button id="ic-more">{t("Daha fazla","More")}</button>
+</section>
+<section>
+<small>05　 /　{t("OLAY RAPORU","INCIDENT REPORT")}</small>
+<label>{t("Analist","Analyst")}<input id="ic-analyst" maxlength="100" autocomplete="off"/></label>
+<label>{t("Karar","Disposition")}<select id="ic-verdict"><option>{t("İnceleniyor","Investigating")}</option><option>{t("Doğrulandı","Confirmed")}</option><option>{t("Yanlış pozitif","False positive")}</option><option>{t("Yetersiz kanıt","Insufficient evidence")}</option></select></label>
+<textarea id="ic-notes" rows="5" aria-label="Notes" placeholder={t("Kapsam, doğrulanan bulgular, alınan önlemler ve açık sorular","Scope, verified findings, containment and open questions")}></textarea>
+<p>{t("Rapor tüm vakayı içerir. CSV yalnız görünür olayları kapsar. Çıktılar açık metindir ve hassas veri içerebilir.","Reports include the entire case. CSV covers filtered events only. Exports are plaintext and may contain sensitive data.")}</p>
+<button id="ic-json">JSON ↓</button><button id="ic-csv">CSV ↓</button><button id="ic-print">PDF ↓</button>
+</section>
+</div>
+</div>
+<style>
+.ih svg{float:right;width:28%;max-width:220px;margin:0 0 10px 15px}
+.ih{display:flow-root}
+@media(prefers-reduced-motion:no-preference){.wave{transform-origin:115px 80px;animation:ripple 3s ease-out infinite}}
+@keyframes ripple{to{transform:scale(2.3);opacity:0}}
+@media(max-width:600px){.ih svg{display:none}}
+#ic-input[hidden],#ic-back[hidden]{display:none}
+
+#investigation{overflow-wrap:anywhere;--teal:#8df2d6}
+.ih,#investigation section{padding:clamp(14px,2.5vw,27px);margin-bottom:16px;border:1px solid #344964;border-radius:20px;background:#121f33}
+.ih{background:radial-gradient(circle at 88% 15%,#24727966,transparent 50%),repeating-linear-gradient(125deg,transparent 0 17px,#67fce90b 18px 19px),#102436}
+.ih h2{font-size:clamp(1.9rem,4vw,3.5rem);letter-spacing:-.04em;margin:16px 0;line-height:1.15}
+#investigation small,.ih span,#ic-status,#ic-guide{color:var(--teal);font:600 .84rem/1.6 monospace}
+#investigation p{color:#cedcf3;line-height:1.6}
+#investigation :is(input,textarea,select){width:100%;display:block;box-sizing:border-box;padding:12px;margin:10px 0 14px;border-radius:12px;color:#f2f7ff;border:1px solid #37516b;background:#091321}
+#investigation button,#investigation :global(button){max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#ic-add,#ic-print{background:var(--teal);color:#062e31}
+#ic-examples,#ic-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin-top:14px}
+#ic-examples :global(button),#ic-stats :global(div){text-align:left;border-radius:15px;padding:16px;background:#1e324d;border:1px solid #35526e;white-space:pre-line}
+#ic-examples :global(button:hover){border-color:var(--teal)}
+#ic-stats :global(b){font-size:1.8rem;display:block;color:var(--teal)}
+#ic-bar{height:6px;border-radius:8px;background:#334157;margin-top:14px}
+#ic-bar div{background:#ffad83;height:100%;border-radius:8px}
+#ic-map{display:grid;grid-template-columns:1fr minmax(0,1.2fr) 1fr;align-items:center;gap:12px;background:radial-gradient(#465978 1px,transparent 1px) 0 0/16px 16px,#0b1528;border-radius:16px;padding:12px}
+#ic-map :global(button){width:100%;background:#203956;color:#f3ffff;font-size:.83rem;position:relative;padding:10px;white-space:pre-line}
+#ic-map :global(button::after){content:"";position:absolute;width:16px;height:1px;background:#73cec5;top:50%;right:-16px}
+#ic-map :global(div:last-child button::after){right:auto;left:-16px}
+#ic-map :global(strong){background:#123c42;border:1px solid #76d9c3;text-align:center;border-radius:12px;padding:10px;font:14px/1.5 monospace}
+#ic-reasons :global(article),#ic-events :global(details){padding:12px;border-left:2px solid #82e0ca;background:#0e1929;margin:10px 0}
+#ic-reasons :global(article){border-color:#ffae87}
+#ic-events :global(summary){white-space:pre-line;line-height:1.7}
+@media(max-width:560px){#ic-map{grid-template-columns:1fr}#ic-map :global(strong){grid-row:1}#ic-map :global(button::after){display:none}}
+</style>

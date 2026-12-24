@@ -46,6 +46,7 @@ jobs:
           node tests/detection-browser.mjs
           node tests/studio-browser.mjs
           node tests/vic.mjs
+          node tests/investigation.mjs
           if test -f dist/vic-data/index.json; then node tests/archive.mjs; fi
       - if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

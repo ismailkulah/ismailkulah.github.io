@@ -1,3 +1,4 @@
+import { submit, observation } from "./investigation";
 import kev from "./kev.json";
 import type { Transfer } from "./intel";
 type Entry = {
@@ -247,6 +248,12 @@ export function setupArchive(
 			compare();
 			el("compare").scrollIntoView();
 		});
+		button(c, "SOC Investigation →", () =>
+			submit(
+				[observation("NVD", r.id, "CVSS " + (r.score ?? "—"), [r.id])],
+				false,
+			),
+		);
 		button(c, "Threat Intel →", () =>
 			send([{ value: r.id, source: "NVD Archive" }], false),
 		);

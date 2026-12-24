@@ -1,3 +1,4 @@
+import { submit, observation } from "./investigation";
 import { reputation } from "../reputation";
 import {
 	group,
@@ -538,6 +539,15 @@ export function setupIntel(
 		limit += 50;
 		draw(selected);
 	};
+	el("ti-soc").onclick = () =>
+		submit(
+			visible.map((r) =>
+				observation("Intel", [...r.sources.keys()].join(", "), r.kind, [
+					r.value,
+				]),
+			),
+			sample,
+		);
 	el("ti-hunt").onclick = () => {
 		const values = visible
 			.filter((r) => ["IPv4", "IPv6", "DNS", "SHA256"].includes(r.kind))

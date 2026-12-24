@@ -1,3 +1,4 @@
+import { submit, traces } from "./investigation";
 import type { Evidence as IntelItem, Transfer } from "./intel";
 import { guides, outcomes } from "./guide";
 import { fixture } from "../soc/fixtures";
@@ -310,6 +311,7 @@ export function setupForensic(transfer: Transfer) {
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 	}
+	click("soc", () => submit(traces(filtered, files), demo));
 	click("intel", () => {
 		const items: IntelItem[] = [];
 		for (const i of new Set(filtered.map((r) => r.source)))

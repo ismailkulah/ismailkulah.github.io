@@ -624,7 +624,9 @@ el("pdf").onclick = () => {
 	window.print();
 };
 
-el("toIntel").onclick = () => {
+el("toIntel").onclick = () => sendMail(false);
+el("toIntel-soc").onclick = () => sendMail(true);
+function sendMail(soc: boolean) {
 	if (!report) return;
 	closeTransfer();
 	const r = report;
@@ -641,14 +643,14 @@ el("toIntel").onclick = () => {
 		}
 		return [{ value, source: "Mail · " + r.sha256.slice(0, 12), ref: x.type }];
 	});
-	if (!items.length) {
+	if (!items.length && !soc) {
 		write(
 			"transferStatus",
 			t("Aktarılabilir gösterge yok.", "No transferable indicators."),
 		);
 		return;
 	}
-	const id = "intel-" + crypto.randomUUID();
+	const id = (soc ? "incident-" : "intel-") + crypto.randomUUID();
 	const channel = new BroadcastChannel(id);
 	const sample = !!el("lesson").textContent;
 	const timeout = setTimeout(() => {
@@ -666,15 +668,34 @@ el("toIntel").onclick = () => {
 		channel.close();
 	};
 	channel.onmessage = ({ data }) => {
-		if (data === "ready") channel.postMessage({ items, sample });
+		if (data === "ready")
+			channel.postMessage({
+				items,
+				sample,
+				mail: soc
+					? {
+							identity: { date: r.identity.date },
+							sha256: r.sha256,
+							score: r.score,
+							techniques: r.techniques,
+						}
+					: undefined,
+			});
 		if (data === "received") {
 			closeTransfer();
 			write(
 				"transferStatus",
-				t("Intel sekmesine aktarıldı.", "Transferred to Intel."),
+				soc
+					? "SOC Investigation ✓"
+					: t("Intel sekmesine aktarıldı.", "Transferred to Intel."),
 			);
 		}
 	};
-	write("transferStatus", t("Intel sekmesi açılıyor…", "Opening Intel…"));
+	write(
+		"transferStatus",
+		soc
+			? "SOC Investigation …"
+			: t("Intel sekmesi açılıyor…", "Opening Intel…"),
+	);
 	window.open("../workspace/#" + id, "_blank", "noopener,noreferrer");
-};
+}

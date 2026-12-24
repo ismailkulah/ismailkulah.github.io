@@ -1,3 +1,5 @@
+import { setupInvestigation } from "./investigation-view";
+import { submit, observation, mailEvidence } from "./investigation";
 import { setupForensic } from "./dfir-view";
 import { setupHunt } from "./hunt-view";
 import { setupLab } from "./engineering";
@@ -497,6 +499,13 @@ click("rulelink", () => {
 	}
 });
 const transfer = setupIntel(tab, download);
+const clearInvestigation = setupInvestigation(tab, transfer, download, (id) => {
+	only = false;
+	field("lookup").value = id;
+	search();
+	if (library.length) load();
+	tab("studio");
+});
 let report: Record<string, unknown> = {},
 	caseworker: Worker | undefined;
 function display() {
@@ -533,6 +542,34 @@ function display() {
 			transfer(items, !!report.training);
 		};
 		el("case-results").append(btn);
+		const soc = document.createElement("button");
+		soc.textContent = "SOC Investigation →";
+		soc.id = "case-soc";
+		soc.onclick = () => {
+			const rows = (
+				report.iocs as { value: string; files: string[] }[]
+			).flatMap((x) =>
+				x.files.map((f) =>
+					observation(
+						"Case",
+						f,
+						"IOC",
+						[x.value.replace(/^\S+ /, "")],
+						"",
+						"",
+						"",
+						/\.(eml|msg)$/i.test(f) && Array.isArray(report.candidateTechniques)
+							? report.candidateTechniques
+							: [],
+					),
+				),
+			);
+			if (Array.isArray(report.timeline))
+				for (const [utc, ref] of report.timeline)
+					rows.push(observation("Case", ref, "Timeline", [], utc));
+			submit(rows, !!report.training);
+		};
+		el("case-results").append(soc);
 	}
 	for (const [k, v] of Object.entries(report))
 		detail(
@@ -646,6 +683,7 @@ click("openvault", async () => {
 	}
 });
 function forget() {
+	clearInvestigation();
 	el("f-clear").click();
 	caseworker?.terminate();
 	invalidate();
@@ -691,6 +729,7 @@ tab(
 		"case",
 		"intel",
 		"vic",
+		"investigation",
 		"vault",
 		"matrix",
 	].includes(hash)
@@ -698,6 +737,24 @@ tab(
 		: "studio",
 );
 
+if (/^incident-[a-f0-9-]{36}$/.test(hash)) {
+	tab("investigation");
+	history.replaceState(null, "", "#investigation");
+	const channel = new BroadcastChannel(hash);
+	const timer = setTimeout(() => {
+		channel.close();
+		write("ic-status", t("Aktarım süresi doldu.", "Transfer expired."));
+	}, 30000);
+	channel.onmessage = ({ data }) => {
+		if (!Array.isArray(data?.items)) return;
+		const row = mailEvidence({ ...data.mail, indicators: data.items });
+		clearTimeout(timer);
+		submit([row], !!data.sample);
+		channel.postMessage("received");
+		channel.close();
+	};
+	channel.postMessage("ready");
+}
 if (/^intel-[a-f0-9-]{36}$/.test(hash)) {
 	tab("intel");
 	history.replaceState(null, "", "#intel");
