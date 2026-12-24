@@ -1,3 +1,4 @@
+import { setupMalware } from "./malware-view";
 import { setupInvestigation } from "./investigation-view";
 import { submit, observation, mailEvidence } from "./investigation";
 import { setupForensic } from "./dfir-view";
@@ -499,6 +500,7 @@ click("rulelink", () => {
 	}
 });
 const transfer = setupIntel(tab, download);
+const clearMalware = setupMalware(transfer, download);
 const clearInvestigation = setupInvestigation(tab, transfer, download, (id) => {
 	only = false;
 	field("lookup").value = id;
@@ -683,6 +685,7 @@ click("openvault", async () => {
 	}
 });
 function forget() {
+	clearMalware();
 	clearInvestigation();
 	el("f-clear").click();
 	caseworker?.terminate();
@@ -730,6 +733,7 @@ tab(
 		"intel",
 		"vic",
 		"investigation",
+		"malware",
 		"vault",
 		"matrix",
 	].includes(hash)

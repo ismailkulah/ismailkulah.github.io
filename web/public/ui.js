@@ -16,7 +16,7 @@ addEventListener("DOMContentLoaded", () => {
 			String(document.querySelector("nav").classList.toggle("open")),
 		);
 	document.querySelector("#print")?.addEventListener("click", () => print());
-	const search = document.querySelector("input[type=search]");
+	const search = document.querySelector("label:has(output) input[type=search]");
 	let group = "";
 	const buttons = document.querySelectorAll("[data-group]");
 	for (const btn of buttons)
