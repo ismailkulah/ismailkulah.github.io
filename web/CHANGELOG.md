@@ -10,3 +10,5 @@
 ## 1.6 — Sigma Studio, ATT&CK Navigator, KEV, vaka ilişkilendirme ve şifreli dosya dışa aktarımı.
 
 Cloudflare Security DNS · Phishing ve Intel alan adı kontrolü varsayılan olarak kapalı. Seçim başına en fazla 10 ad, ayrı filtre skoru. Test için node tests/reputation.mjs yalnızca resmi test alan adını sorgular.
+
+Vulnerability Intelligence Center · /apps/workspace/#vic · 45 günlük NVD yayını ve tüm KEV kapsamı. Değişen kayıtlar ve EPSS dahil. UTC 03.17, 09.17, 15.17, 21.17. Manuel yayın da yenilemeyi zorunlu tutar. Hata halinde önceki dağıtım korunur. node tests/vic.mjs ile doğrula.

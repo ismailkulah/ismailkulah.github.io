@@ -43,7 +43,27 @@ function detail(k: string, title: string, body: string) {
 	el(k).append(d);
 }
 const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
-function tab(k: string) {
+let vic: Promise<typeof import("./vic")> | undefined;
+function openVic(id = "") {
+	(vic ??= import("./vic"))
+		.then((m) => m.open(id, transfer, download))
+		.catch(() => {
+			vic = undefined;
+			write(
+				"vc-state",
+				t(
+					"Veri yüklenemedi. Sekmeye tekrar bas.",
+					"Load failed. Select the tab to retry.",
+				),
+			);
+		});
+}
+document.addEventListener("open-vic", (e) => {
+	tab("vic", (e as CustomEvent<string>).detail);
+	el("vic").scrollIntoView();
+});
+function tab(k: string, id = "") {
+	if (k === "vic") openVic(id);
 	for (const b of tabs) {
 		const name = b.dataset.tab!;
 		el(name).hidden = name !== k;
@@ -670,6 +690,7 @@ tab(
 		"engineering",
 		"case",
 		"intel",
+		"vic",
 		"vault",
 		"matrix",
 	].includes(hash)

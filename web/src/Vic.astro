@@ -1,0 +1,64 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="vic" hidden>
+<header>
+<small>09　 /　 VULNERABILITY INTELLIGENCE CENTER</small>
+<h2>{t("Zafiyet radarı","Vulnerability radar")}</h2>
+<p>{t("Son 45 günde yayımlanan NVD kayıtları ve tüm CISA KEV kataloğu. Kaynak kontrolü 6 saatte bir planlanır.","NVD publications from the last 45 days and the entire CISA KEV catalog. Checks scheduled every six hours.")}</p>
+<div id="vc-state" role="status">{t("Katalog yükleniyor…","Loading catalog…")}</div>
+</header>
+<div id="vc-body" hidden>
+<div id="vc-kpi"></div>
+<section class="vc-zone">
+<small>01　 /　{t("KEV’E SON EKLENENLER","RECENT KEV ADDITIONS")}</small>
+<p>{t("Sahada istismar kanıtı var. Tarih, CISA’nın listeye eklediği günü gösterir. İlk saldırı tarihi bilinmeyebilir.","Evidence of exploitation in the wild. Dates reflect CISA listing, not necessarily the first attack.")}</p>
+<div id="vc-new"></div>
+</section>
+<section class="vc-zone">
+<small>02　 /　{t("REHBERLİ İNCELEME","GUIDED REVIEW")}</small>
+<p>{t("Gerçek kayıtlar üzerinden ilerle. Örnek seçimi filtreleri değiştirir.","Explore real records. Selecting a lesson resets filters.")}</p>
+<div id="vc-lessons"></div>
+</section>
+<section class="vc-zone" id="vc-explore">
+<small>03　 /　{t("KATALOG","CATALOG")}</small>
+<p id="vc-guide" aria-live="polite"></p><label>{t("CVE, üretici, ürün veya açıklama","CVE, vendor, product or description")}<input id="vc-q" type="search" placeholder="CVE-2021-44228 · Apache · Windows"/></label>
+<div class="vc-form">
+<label>{t("Tarih alanı","Date field")}<select id="vc-date"><option value="pub">{t("NVD yayını","NVD publication")}</option><option value="kev">{t("KEV’e eklenme","KEV listing")}</option><option value="mod">{t("NVD güncellemesi","NVD update")}</option></select></label>
+<label>{t("Dönem","Period")}<select id="vc-days"><option value="0">{t("Tüm kapsam","Full coverage")}</option><option value="1">24h</option><option value="7">7d</option><option value="30">30d</option></select></label>
+<label>{t("Öncelik","Priority")}<select id="vc-filter"><option value="">{t("Tümü","All")}</option><option value="kev">KEV</option><option value="ransom">KEV · Ransomware</option><option value="critical">CVSS ≥ 9</option><option value="high">CVSS ≥ 7</option><option value="epss">EPSS ≥ 10%</option><option value="missing">{t("CVSS yok","No CVSS")}</option></select></label>
+<label>{t("Sırala","Sort")}<select id="vc-sort"><option value="date">{t("En yeni","Latest")}</option><option>CVSS</option><option>EPSS</option></select></label>
+</div>
+<p>{t("KEV tarihleri gün hassasiyetindedir. 24h seçimi KEV için bugünü (UTC) gösterir.","KEV has day precision. 24h means today (UTC) for KEV.")}</p>
+<button id="vc-reset">{t("Sıfırla","Reset")}</button><button id="vc-json">JSON ↓</button>
+<strong id="vc-count" role="status"></strong>
+<div id="vc-list"></div>
+<button id="vc-prev">← {t("Önceki","Previous")}</button><button id="vc-next">{t("Sonraki","Next")} →</button>
+</section>
+<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p>
+<a href="https://nvd.nist.gov/vuln/data-feeds">NVD ↗</a> · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV ↗</a> · <a href="https://www.first.org/epss/">FIRST EPSS ↗</a>
+</div>
+</div>
+<style>
+#vic{--ice:#7bf4d1;overflow-wrap:anywhere}
+#vic header,.vc-zone{padding:clamp(14px,2vw,27px);border:1px solid #32445b;border-radius:20px;background:#131f33;margin-bottom:16px}
+#vic header{display:block;min-height:0;height:auto;position:relative;text-align:left;background:repeating-radial-gradient(circle at 95% 12%,transparent 0 23px,#65d2ff19 24px 25px),linear-gradient(118deg,#12243b 48%,#144749);position:relative}
+#vic h2{max-width:none;font-size:clamp(1.8rem,4vw,3.3rem);line-height:1.1;letter-spacing:-.04em;margin:20px 0}
+#vic small,#vc-guide,#vc-count{color:var(--ice);font-weight:750}
+#vc-state{font:13px/1.8 monospace;white-space:pre-line;color:#c9edfd}
+#vc-state.late{color:#ffd39b}
+#vc-kpi,.vc-form,#vc-new{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin-bottom:18px}
+#vc-kpi :global(button),#vc-new :global(button){background:#192941;border:1px solid #394f67;text-align:left;border-radius:14px;padding:14px;white-space:pre-line;overflow-wrap:anywhere;min-width:0;color:#dae9fe}
+#vc-kpi :global(b){display:block;font-size:1.7rem;color:var(--ice);font-variant-numeric:tabular-nums}
+#vc-new :global(button){border-top:3px solid #ff9b86}
+#vic :global(button:hover){border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}
+#vic label{display:block;color:#bdd2ed;font-size:.86rem;margin-top:12px}
+#vic select,#vic input{display:block;width:100%;min-width:0;background:#091426;color:white;margin-top:6px;border:1px solid #38516d;padding:12px;border-radius:10px}
+#vc-count{display:block;margin:14px 0}
+#vc-list :global(summary){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#vc-list :global(summary span){color:#c8ddf5;font-size:.84rem}
+#vc-list :global(summary b){color:#ffb5a1}
+#vc-list :global(p){white-space:pre-line;line-height:1.65}
+#vc-list :global(details[open]){background:#0c192c;padding:16px;border-radius:12px}
+@media(max-width:600px){#vc-list :global(summary){display:flex;flex-direction:column}}
+</style>

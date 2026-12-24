@@ -14,6 +14,11 @@ else
   git -C reports/intel/sigma sparse-checkout set rules
 fi
 node scripts/index-detections.mjs
-if ! (curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 --retry 2 https://epss.empiricalsecurity.com/epss_scores-current.csv.gz -o reports/intel/epss.csv.gz && node scripts/epss.mjs); then
-  echo "::warning::EPSS unavailable. Using the dated repository snapshot."
-fi
+curl -fsSL --proto '=https' --proto-redir '=https' --max-time 90 --retry 3 https://epss.empiricalsecurity.com/epss_scores-current.csv.gz -o reports/intel/epss.csv.gz
+node scripts/epss.mjs
+year=$(date -u +%Y)
+for tag in "$((year-1))" "$year" modified; do
+  curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 300 "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-$tag.json.gz" -o "reports/intel/$tag.gz"
+done
+curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 150 'https://services.nvd.nist.gov/rest/json/cves/2.0?hasKev' -o reports/intel/nvdkev.json
+node scripts/vic.mjs

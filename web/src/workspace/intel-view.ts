@@ -116,6 +116,9 @@ export function setupIntel(
 			.filter(Boolean)
 			.join(" · ");
 	const status = (s: string) => set("ti-state", s);
+	function linkVic(id: string) {
+		document.dispatchEvent(new CustomEvent("open-vic", { detail: id }));
+	}
 	function catalogView() {
 		const query = input("kev").value.trim().toLowerCase();
 		const found = kev.items.filter((a) =>
@@ -138,7 +141,10 @@ export function setupIntel(
 			a.target = "_blank";
 			a.rel = "noreferrer";
 			a.textContent = "NVD ↗";
-			d.append(a);
+			const more = document.createElement("button");
+			more.textContent = "Vulnerability Intel →";
+			more.onclick = () => linkVic(x[0]);
+			d.append(a, more);
 			el("vulns").append(d);
 		}
 	}
@@ -264,6 +270,8 @@ export function setupIntel(
 		set("ti-desc", description);
 		graph(row);
 		set("ti-related", "");
+		if (row.kind === "CVE")
+			button("ti-related", "Vulnerability Intel →", () => linkVic(row.value));
 		if (row.kind === "CVE")
 			button("ti-related", "CISA KEV ↓", () => {
 				input("kev").value = row.value;
