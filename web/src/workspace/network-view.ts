@@ -303,6 +303,24 @@ export function setupNetwork(
 	};
 	const values = (r: NetEvent) =>
 		[r.src, r.dst, r.name].filter((x) => !!normalize(x));
+	el("d2").onclick = () =>
+		document.dispatchEvent(
+			new CustomEvent("replay-events", {
+				detail: {
+					network: true,
+					sample: training,
+					items: visible.map((r) => ({
+						_time: r.utc,
+						Computer: r.src,
+						SourceIp: r.src,
+						DestinationIp: r.dst,
+						DestinationPort: r.port,
+						QueryName: r.name,
+						Protocol: r.proto,
+					})),
+				},
+			}),
+		);
 	el("soc").onclick = () => {
 		if (
 			visible.length > 3000 ||

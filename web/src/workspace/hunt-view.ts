@@ -413,6 +413,19 @@ export function setupHunt(transfer: Transfer) {
 		limit = saved;
 		filter();
 	});
+	btn("d2", () =>
+		document.dispatchEvent(
+			new CustomEvent("replay-events", {
+				detail: {
+					network: false,
+					sample: example,
+					items: [...new Set(visible.flatMap((x) => x.ids))].map(
+						(id) => events.get(id)!,
+					),
+				},
+			}),
+		),
+	);
 	btn("soc", () =>
 		submit(
 			logs(

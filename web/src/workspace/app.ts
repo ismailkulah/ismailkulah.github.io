@@ -1,3 +1,4 @@
+import { setupD2 } from "./detection2-view";
 import { setupNetwork } from "./network-view";
 import { setupMalware } from "./malware-view";
 import { setupInvestigation } from "./investigation-view";
@@ -67,6 +68,7 @@ document.addEventListener("open-vic", (e) => {
 	el("vic").scrollIntoView();
 });
 function tab(k: string, id = "") {
+	if (k === "detection2") d2.activate();
 	if (k === "vic") openVic(id);
 	for (const b of tabs) {
 		const name = b.dataset.tab!;
@@ -501,6 +503,7 @@ click("rulelink", () => {
 	}
 });
 const transfer = setupIntel(tab, download);
+const d2 = setupD2(tab, transfer, download);
 const clearNetwork = setupNetwork(transfer, download);
 const clearMalware = setupMalware(transfer, download);
 const clearInvestigation = setupInvestigation(tab, transfer, download, (id) => {
@@ -697,6 +700,7 @@ function forget() {
 		"#desk input,#desk textarea",
 	))
 		f.value = "";
+	d2.clear();
 	const training = el("f-rule") as HTMLTextAreaElement;
 	training.value = training.defaultValue;
 	report = {};
@@ -738,6 +742,7 @@ tab(
 		"investigation",
 		"malware",
 		"networklab",
+		"detection2",
 		"vault",
 		"matrix",
 	].includes(hash)

@@ -6,7 +6,7 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <div class="modes">{["Converter","Tuning","Synthetic Data","Gap Analysis","Correlation","Version Diff"].map((name,i)=><button data-mode={i}><small>0{i+1}</small> {name}</button>)}</div>
 <div class="story"><strong id="scenario"></strong><p id="expected"></p>
 <button id="edemo">{t("Örneği yükle ve çalıştır","Load and run sample")}</button>
-<button id="eimport">{t("Studio’dan kural ve olayları al","Import Studio rule and events")}</button></div>
+<button id="lab-d2">Detection 2.0 →</button><button id="eimport">{t("Studio’dan kural ve olayları al","Import Studio rule and events")}</button></div>
 <div id="versions">
 <label>SigmaHQ <span id="revisions"></span><select id="elist"></select></label>
 <label>{t("Önceki YAML","Previous YAML")}<textarea rows="7" id="eold"></textarea></label>

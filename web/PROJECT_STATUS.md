@@ -23,3 +23,7 @@ SOC Investigation Center · /apps/workspace/#investigation · Olayları tek sekm
 Malware Analysis Lab · /apps/workspace/#malware · 16 MB statik tarama. PE, dosya türü, entropi, VBA, PDF, JavaScript, YARA-X, SOC ve Intel aktarımı. Test için node tests/malware.mjs. İmza güveni doğrulanmaz. PDF akışları ve VBA p-code kapsam dışıdır.
 
 Network Forensics Pro · /apps/workspace/#networklab · PCAP ve PCAPNG Ethernet IPv4, Zeek, Suricata EVE, JA3/JA4, X.509, DNS, periyodik bağlantı ve aktarım hacmi incelemesi. TCP parçaları birleştirilmez. Test için node tests/network.mjs.
+
+## Detection Engineering 2.0
+
+/apps/workspace/#detection2 altında dört açıklamalı senaryo, yerel Sigma testi, eşik ve istisna karşılaştırması, ATT&CK haritası, altı ürün için sorgu taslakları ve JSON raporu eklendi. Sigma Studio, Detection Lab, Threat Hunting ve Network Forensics üzerinden veri alınabilir. Eşleşmeler SOC Investigation ve Threat Intel'e aktarılabilir. Etiketli ölçümler test kümesine özgüdür. Ürün konsollarında sorgu doğrulaması yapılmadı.

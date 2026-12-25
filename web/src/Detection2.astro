@@ -1,0 +1,106 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="detection2" hidden>
+<div class="dh">
+<svg viewBox="0 0 186 132" aria-hidden="true">
+{Array.from({length:54},(_,i)=><rect x={i%9*20+4} y={Math.floor(i/9)*21+5} width="15" height="16" rx="4" fill={['#6cf5c8','#386280','#315070','#67c1e5','#26435f','#ffa686','#456c93'][(i*i+3*i+Math.floor(i/3))%7]}/>)}
+<path class="scan" d="M0 2H186" stroke="#defff6" stroke-width="2"/>
+</svg>
+<small>13　 /　 DETECTION ENGINEERING 2.0</small>
+<h2>{t("Kural testi","Rule testing")}</h2>
+<p>{t("Sigma kuralını gerçek veya örnek olaylarla dene. İstisnaların etkisini ölç, ürün sorgularını karşılaştır.","Replay Sigma on real or sample events. Measure exclusions and compare platform queries.")}</p>
+</div>
+<section>
+<small>01　 /　{t("REHBERLİ TESTLER","GUIDED TESTS")}</small>
+<div id="de-lessons"></div><p id="de-guide"></p>
+<details>
+<summary>{t("SigmaHQ kataloğundan kural seç","Choose a SigmaHQ rule")}</summary>
+<input id="de-find" type="search" aria-label="SigmaHQ" placeholder="T1059.001 · Windows"/>
+<select id="de-library" aria-label="SigmaHQ rules"></select>
+<button id="de-load">{t("Kuralı al","Load rule")}</button>
+</details>
+<p id="de-origin"></p>
+<label>Sigma YAML<textarea id="de-yaml" rows="9" spellcheck="false"></textarea></label>
+<button id="de-import">Sigma Studio →</button><button id="de-generate">{t("Kuraldan test verisi üret","Generate test records")}</button>
+<p>{t("Üretilen _expected yalnızca eşleşme beklentisidir. Doğruluk hesabı için _label alanını malicious veya benign olarak etiketle.","Generated _expected describes matches only. For accuracy metrics set _label to malicious or benign.")}</p>
+</section>
+<section>
+<small>02　 /　{t("OLAYLAR VE EŞİKLER","EVENTS AND THRESHOLDS")}</small>
+<label>JSON · JSONL · CSV　/　5 MB · 20 000<input type="file" id="de-file" accept=".csv,.json,.jsonl,.ndjson,.txt"/></label>
+<textarea aria-label="Log" rows="5" id="de-data" spellcheck="false" autocomplete="off" placeholder="_time,Computer,Image,User,_label"></textarea>
+<label>{t("Kaynak şeması ve sorgu hedefi","Input schema and query target")}<select id="de-platform"></select></label>
+<div class="parameters">
+<label>{t("Grupla","Group by")}<input id="de-group" value="Computer"/></label>
+<label>{t("Pencere · dakika","Window · minutes")}<input id="de-win" type="number" min="1" max="1440" value="10"/></label>
+<label>{t("Minimum eşleşme","Minimum hits")}<input id="de-min" type="number" min="1" value="2"/></label>
+</div>
+<label>{t("Yerel istisna · bütün alanlar birebir eşleşmeli","Local exclusion · all fields must match exactly")}<input id="de-ex" placeholder={'{"Computer":"LAB-02","User":"svc-lab"}'}/></label>
+<label>{t("Özel alan eşlemesi · Sigma → ürün","Field override · Sigma → product")}<input id="de-map" placeholder={'{"Computer":"DeviceName"}'}/></label>
+<p>{t("Düz kayıtlar kullan. Sigma alanları önceliklidir. Tarih için saat dilimli ISO 8601 kullan. Eksik zaman veya grup alanı olan eşleşmeler alarm hesabına girmez.","Use flat records. Sigma fields take precedence. Use ISO 8601 with a zone. Hits without time or group are excluded from alarm counts.")}</p>
+<button id="de-run">{t("Simülasyonu çalıştır","Run simulation")}</button><button id="de-clear">{t("Temizle","Clear")}</button>
+<p id="de-status" role="status"></p>
+</section>
+<div id="de-result" hidden>
+<section>
+<small>03　 /　{t("YEREL SİMÜLASYON","LOCAL REPLAY")}</small>
+<h3 id="de-title"></h3>
+<p id="de-context"></p><div id="de-stats"></div>
+<p id="de-rate"></p>
+<div id="de-impact"></div>
+<details open><summary>{t("Kalite puanı nasıl oluştu?","How was quality scored?")}</summary>
+<p>{t("Puan bu veri setiyle yapılan kontrollerin toplamıdır. Üretim başarısını garanti etmez.","Points reflect checks on this dataset. They cannot guarantee production performance.")}</p>
+<div id="de-checks"></div></details>
+<div id="de-fields"></div>
+<h3>{t("Olay incelemesi","Event review")}</h3>
+<p>{t("TP yakalanan zararlı, FN kaçan zararlı, FP yanlış alarm, TN doğru elenen normal olaydır. Etiketsiz kayıtlar HIT veya MISS olarak görünür ve doğruluk oranlarına katılmaz.","TP means detected malicious activity, FN missed malicious activity, FP a false alarm and TN correctly ignored benign activity. Unlabelled hits and misses are excluded from accuracy metrics.")}</p>
+<div id="de-filters"></div><div id="de-events"></div><button id="de-more">{t("Daha fazla","More")}</button>
+<details><summary>{t("Alarm pencereleri · UTC","Alert windows · UTC")}</summary><div id="de-alerts"></div></details>
+<button id="de-soc">SOC Investigation →</button><button id="de-intel">Threat Intel →</button><button id="de-export">JSON ↓</button>
+<p>{t("JSON raporu ham olayları içerir. Paylaşmadan önce hassas alanları temizle.","The JSON report contains raw events. Redact sensitive fields before sharing.")}</p>
+<p id="de-note"></p>
+</section>
+<section>
+<small>04　 /　SIEM &amp; EDR</small>
+<div id="de-tabs"></div>
+<p>{t("Taslaklar temel Sigma koşulunu kullanır. Yerel istisnalar ve alarm eşikleri dahil değildir. Üründe çalıştırılmadı. Kaynakları, özel alanları, dosya yollarını ve veri tiplerini doğrula. Falcon ve Cortex için zaman aralığını konsoldan seç.","Drafts use the base Sigma condition without local exceptions or thresholds. Not run on vendor systems. Check sources, custom properties, paths and types. Select the time range in Falcon and Cortex.")}</p>
+<div id="de-queries"></div>
+</section>
+</div>
+<section>
+<small>05　 /　 MITRE ATT&amp;CK</small>
+<h3>{t("Teknik kapsamı","Technique coverage")}</h3>
+<p>{t("Mavi tonları SigmaHQ kural sayısını, yeşil senin devrede olarak bildirdiğin teknikleri, turuncu test edilen kuralın etiketlerini gösterir. Boş hücrede katalog eşleşmesi yok. Teknik seçerek kuralları listele.","Blue intensity reflects SigmaHQ rule counts. Green marks declared deployments and orange marks current rule tags. Unmapped cells have no catalog matches. Select a technique to explore rules.")}</p>
+<select id="de-domain" aria-label="ATT&CK"></select>
+<label>{t("Devredeki teknik kimlikleri","Deployed technique IDs")}<input id="de-deployed" placeholder="T1059.001, T1110"/></label>
+<p id="de-summary"></p><div id="de-heat"></div><div id="de-pick"></div>
+</section>
+</div>
+<style>
+#detection2{overflow-wrap:anywhere}
+.dh,#detection2 section{background:#111f34;border:1px solid #344b68;padding:clamp(14px,2.4vw,26px);border-radius:20px;margin-bottom:16px}
+.dh{display:flow-root;background:radial-gradient(circle at 90% 20%,#224e64,transparent 50%),#132638}
+.dh svg{float:right;width:26%;max-width:180px;margin-left:10px}
+@media(prefers-reduced-motion:no-preference){.scan{animation:matrixSweep 4s ease-in-out infinite alternate}@keyframes matrixSweep{to{transform:translateY(125px)}}}
+.dh h2{font-size:clamp(1.9rem,4vw,3.35rem);letter-spacing:-.04em;line-height:1;margin:18px 0}
+#detection2 small,#de-status,#de-note,#de-guide,#de-summary{font:600 .85rem/1.6 monospace;color:#8df4d3}
+#detection2 :is(input,select,textarea){box-sizing:border-box;width:100%;display:block;min-width:0;margin:9px 0 14px;background:#081422;border:1px solid #38516e;padding:11px;border-radius:10px;color:white}
+#detection2 :is(pre,textarea){font:13px/1.65 monospace;overflow:auto}
+#detection2 :global(pre){white-space:pre-wrap;overflow-wrap:anywhere;background:#091525;padding:12px;border-radius:10px;max-height:340px}
+#de-lessons,#de-stats,.parameters,#de-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:16px 0}
+#de-lessons :global(button),#de-stats :global(div),#de-checks :global(div){white-space:pre-line;text-align:left;background:#1e334f;border:1px solid #39577a;border-radius:14px;padding:14px;min-width:0}
+#de-stats :global(b){font-size:1.55rem;display:block;color:#8af4d1}
+#de-impact,#de-fields{white-space:pre-line;background:#0b182a;border-left:3px solid #7cead3;padding:14px;line-height:1.7}
+#de-checks :global(.fail),#de-impact.warn{border-color:#ffad83;color:#ffcca3}
+#de-run,#de-export,#detection2 :global(button[aria-pressed=true]){background:#88ecd0;color:#112939}
+#detection2 :global(button){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#detection2 :global(button:hover){box-shadow:0 0 0 1px #83edd6}
+#de-heat{display:flex;overflow:auto;gap:7px;max-height:400px}
+#de-heat :global(div){flex:0 0 145px}
+#de-heat :global(b){position:sticky;top:0;display:block;background:#172943;padding:10px;min-height:48px}
+#de-heat :global(button){display:block;width:100%;font-size:12px;text-align:left;padding:9px;white-space:pre-line;border-radius:9px;background:#1c2c40;color:white}
+#de-heat :global(.some){background:#254a79}
+#de-heat :global(.many){background:#285f99}
+#de-heat :global(.live){background:#155648}
+#de-heat :global(.test){border:2px solid #ffb77f}
+</style>
