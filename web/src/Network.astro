@@ -1,0 +1,75 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
+---
+<div id="networklab" hidden>
+<div class="nh">
+<svg viewBox="0 0 220 150" aria-hidden="true">
+<g fill="none" stroke="#6ca4c7" stroke-width="2"><path d="M20 80H65V25H185M65 80H135V125H200M135 80V50H200"/><path class="moving" d="M20 80H135V125H200" stroke="#8af5cf" stroke-width="4" stroke-dasharray="14 36"/></g>
+<g fill="#88f6d5">{[[20,80],[65,80],[135,80],[185,25],[200,50],[200,125]].map(([x,y])=><circle cx={x} cy={y} r="7"/>)}</g>
+</svg>
+<small>12　 /　 NETWORK FORENSICS PRO</small>
+<h2>{t("Ağ incelemesi","Traffic investigation")}</h2>
+<p>{t("Paketlerden ve sensör kayıtlarından bağlantıları izle. Dosyalar tarayıcında işlenir.","Trace connections across packets and sensor records. Files stay in your browser.")}</p>
+</div>
+<section>
+<small>01　 /　{t("REHBERLİ VAKALAR","GUIDED CASES")}</small>
+<div id="nf-demos"></div><p id="nf-guide"></p>
+<label id="nf-drop">PCAP · PCAPNG · Zeek TSV / JSONL · Suricata EVE JSONL
+<input type="file" id="nf-files" multiple/></label>
+<textarea id="nf-text" aria-label="Zeek / EVE" rows="3" placeholder={t("Zeek veya EVE kayıtlarını yapıştır","Paste Zeek or EVE records")} spellcheck="false"></textarea>
+<button id="nf-run">{t("İncele","Analyze")}</button><button id="nf-clear">{t("Temizle","Clear")}</button>
+<p id="nf-state" role="status"></p>
+<details><summary>{t("Kapsam ve eşikler","Coverage and thresholds")}</summary>
+<p>{t("En fazla 12 dosya, toplam 25 MB ve 30.000 kayıt. Ethernet IPv4 ve tek VLAN, PCAPNG Enhanced Packet Block. Uygulama verileri tek paketteyse okunur. TCP ve IP parçaları birleştirilmez. TLS trafiği çözülmez. Açık sertifikalarda tarih, ad ve yayıncı okunur. Güven zinciri doğrulanmaz.","Up to 12 files, 25 MB total and 30,000 records. Ethernet IPv4 with one VLAN and PCAPNG enhanced packet blocks. Single packet inspection without reassembly or TLS decryption. Exposed certificate dates, subject and issuer only. No trust chain verification.")}</p>
+<p>{t("Aynı yön, hedef port, protokol ve kayıt türünde en az 5 bağlantı başlangıcı, ortalama ≥5 sn ve aralık değişim katsayısı ≤0,15 ise periyodik işareti verilir. DNS etiketleri ≥40 karakter ve NXDOMAIN yanıtları ayrıca gösterilir. Özel ağdan özel ağ dışında bir adrese giden akış ≥10 MiB ve dönüşün 10 katından fazlaysa yükleme işareti verilir. Bunlar inceleme ipuçlarıdır.","Periodicity requires at least five starts in the same direction, destination port, protocol and record kind, mean ≥5s and interval CV ≤0.15. DNS labels ≥40 characters and NXDOMAIN are highlighted. A private-to-nonprivate flow ≥10 MiB and over 10 times the return volume triggers an upload lead. Verify before concluding.")}</p>
+<p>{t("Paketlerde aynı dosyadaki IP, port ve protokol grubunun yakalanan baytları sayılır. Tek yönlü kayıtlar ve yeniden iletimler hacmi yanıltabilir. Sensör paketlerini ve akış kayıtlarını birlikte yüklemek aynı trafiği iki kez sayabilir.","Packet volumes group captured bytes by file, IPs, ports and protocol. One-sided captures, retransmits or overlapping sensor data can distort totals.")}</p>
+<a href="https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/JA4.md" target="_blank" rel="noreferrer">JA4 · FoxIO ↗</a>
+</details>
+</section>
+<div id="nf-body" hidden>
+<section>
+<small id="nf-mode"></small>
+<div id="nf-stats"></div>
+<input id="nf-q" type="search" aria-label="Network search" placeholder="IP · DNS · SNI · JA3 · JA4 · UID"/>
+<div id="nf-filters"></div>
+<h3>{t("Bağlantı haritası","Connection map")}</h3>
+<p>{t("Kayıt sayısına göre ilk 12 yön. Bir IP veya bağlantı seçerek olayları daralt.","Top 12 directions by record count. Select a host or connection to narrow the timeline.")}</p>
+<div id="nf-map"></div>
+<button id="nf-reset">{t("Tümünü göster","Show all")}</button>
+</section>
+<section>
+<small>02　 /　UTC</small>
+<p id="nf-count"></p>
+<button id="nf-soc">SOC Investigation →</button><button id="nf-intel">Threat Intel →</button>
+<button id="nf-json">JSON ↓</button><button id="nf-csv">CSV ↓</button><button id="nf-pdf">PDF ↓</button>
+<p id="nf-message" role="status"></p>
+<p>{t("Dışa aktarım filtrelenmiş kayıtları kapsar. PDF ilk 300 kaydı içerir. Çıktılar hassas veri içerebilir.","Exports cover filtered records. PDF includes the first 300. Reports may contain sensitive data.")}</p>
+<div id="nf-events"></div>
+<button id="nf-more">{t("Daha fazla","More")}</button>
+</section></div>
+</div>
+<style>
+#networklab{overflow-wrap:anywhere}
+.nh,#networklab section{border:1px solid #314d68;border-radius:20px;background:#121f33;padding:clamp(14px,2.5vw,28px);margin-bottom:16px}
+.nh{background:radial-gradient(circle at 90% 0,#1f5764,transparent 60%),#12243b;display:flow-root}
+.nh svg{float:right;width:27%;margin:0 0 10px 12px}
+@media(prefers-reduced-motion:no-preference){.moving{animation:traffic 3s linear infinite}@keyframes traffic{to{stroke-dashoffset:-100}}}
+.nh h2{font-size:clamp(1.8rem,4vw,3.2rem);letter-spacing:-.05em;line-height:1.1;margin:12px 0}
+#networklab small,#nf-state,#nf-guide,#nf-message{font:600 .85rem/1.6 monospace;color:#91efd6}
+#nf-demos,#nf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:9px;margin:16px 0}
+#nf-demos :global(button),#nf-stats :global(div){text-align:left;background:#203451;border:1px solid #37587b;padding:14px;border-radius:14px;white-space:pre-line;min-width:0}
+#nf-stats :global(b){display:block;color:#8aefd9;font-size:1.55rem}
+#nf-drop{display:block;border-radius:14px;border:1px dashed #598eaa;text-align:center;padding:16px}
+#networklab :is(input,textarea){box-sizing:border-box;background:#081426;color:white;padding:12px;width:100%;min-width:0;border-radius:10px;display:block;margin:12px 0}
+#networklab :global(button:hover){box-shadow:0 0 0 1px #82e8df}
+#nf-run,#nf-soc,#nf-filters :global(button[aria-pressed=true]){background:#89ebd0;color:#122234}
+#nf-map{background:radial-gradient(#2a425b 1px,transparent 1px) 0 0/14px 14px,#0b1625;border-radius:14px;padding:10px}
+#nf-map :global(div){display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center}
+#nf-map :global(button){font:12px/1.5 monospace;min-width:0;padding:10px 4px;white-space:normal;overflow-wrap:anywhere;background:#193350;border-radius:11px}
+#nf-map :global(button:nth-child(2)){color:#92f5d7;background:#102833;border-bottom:3px solid #60ccbe}
+#nf-events :global(details){border-left:2px solid #68d6c1;padding:12px;margin:10px 0;background:#0b1727}
+#nf-events :global(details.hit){border-color:#ffac88}
+#nf-events :global(summary){white-space:pre-line;line-height:1.7}
+#nf-events :global(p){white-space:pre-line;font:13px/1.7 monospace}
+@media(max-width:530px){#nf-map :global(div){grid-template-columns:1fr;gap:0;margin-bottom:12px}.nh svg{display:none}}
+</style>

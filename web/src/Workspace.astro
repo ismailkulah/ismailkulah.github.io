@@ -1,4 +1,5 @@
 ---
+import Network from "./Network.astro"
 import Malware from "./Malware.astro"
 import Forensic from "./Forensic.astro"
 import Investigation from "./Investigation.astro"
@@ -9,9 +10,9 @@ import Engineering from "./Engineering.astro"
 const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 ---
 <section id="desk">
-<div class="rail"><small>IK / BLUE TEAM</small><button data-tab="studio">01　Sigma Studio</button><button data-tab="matrix">02　ATT&CK</button><button data-tab="case">03　{t('Vaka','Case')}</button><button data-tab="intel">04　Threat Intel</button><button data-tab="vault">05　{t('Kasa','Vault')}</button><button data-tab="engineering">06　Detection Lab</button><button data-tab="hunt">07　Threat Hunting</button><button data-tab="forensic">08　Forensic Lab</button><button data-tab="vic">09　Vulnerability Intel</button><button data-tab="investigation">10　Investigation</button><button data-tab="malware">11　Malware Lab</button><button id="palette">⌘ K　{t('Ara','Search')}</button></div>
+<div class="rail"><small>IK / BLUE TEAM</small><button data-tab="studio">01　Sigma Studio</button><button data-tab="matrix">02　ATT&CK</button><button data-tab="case">03　{t('Vaka','Case')}</button><button data-tab="intel">04　Threat Intel</button><button data-tab="vault">05　{t('Kasa','Vault')}</button><button data-tab="engineering">06　Detection Lab</button><button data-tab="hunt">07　Threat Hunting</button><button data-tab="forensic">08　Forensic Lab</button><button data-tab="vic">09　Vulnerability Intel</button><button data-tab="investigation">10　Investigation</button><button data-tab="malware">11　Malware Lab</button><button data-tab="networklab">12　Network Forensics</button><button id="palette">⌘ K　{t('Ara','Search')}</button></div>
 <div class="pane">
-<Malware l={Astro.props.l}/><Investigation l={Astro.props.l}/><Vic l={Astro.props.l}/><Forensic l={Astro.props.l}/><Hunt l={Astro.props.l}/><Engineering l={Astro.props.l}/><div id="studio">
+<Network l={Astro.props.l}/><Malware l={Astro.props.l}/><Investigation l={Astro.props.l}/><Vic l={Astro.props.l}/><Forensic l={Astro.props.l}/><Hunt l={Astro.props.l}/><Engineering l={Astro.props.l}/><div id="studio">
 <small>DETECTION ENGINEERING</small><h2>Sigma Studio</h2>
 <label>{t('Kural, teknik veya ürün','Rule, technique or product')}<input id="lookup" placeholder="T1059.001 · Sysmon"/></label>
 <button aria-label="Favorite" id="fav">☆</button><button id="only">{t('Favoriler','Favorites')}</button><button id="sample">{t('Örnek çalıştır','Run sample')}</button>

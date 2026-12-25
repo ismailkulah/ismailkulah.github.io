@@ -1,3 +1,4 @@
+import { setupNetwork } from "./network-view";
 import { setupMalware } from "./malware-view";
 import { setupInvestigation } from "./investigation-view";
 import { submit, observation, mailEvidence } from "./investigation";
@@ -500,6 +501,7 @@ click("rulelink", () => {
 	}
 });
 const transfer = setupIntel(tab, download);
+const clearNetwork = setupNetwork(transfer, download);
 const clearMalware = setupMalware(transfer, download);
 const clearInvestigation = setupInvestigation(tab, transfer, download, (id) => {
 	only = false;
@@ -685,6 +687,7 @@ click("openvault", async () => {
 	}
 });
 function forget() {
+	clearNetwork();
 	clearMalware();
 	clearInvestigation();
 	el("f-clear").click();
@@ -734,6 +737,7 @@ tab(
 		"vic",
 		"investigation",
 		"malware",
+		"networklab",
 		"vault",
 		"matrix",
 	].includes(hash)

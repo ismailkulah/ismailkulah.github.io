@@ -21,3 +21,5 @@ VIC 2.0 · NVD 2002 ve sonraki yıllık dosyalardan 1999 ve sonrası CVE kimlikl
 SOC Investigation Center · /apps/workspace/#investigation · Olayları tek sekmede incele. Kaynaklar ve UTC çizelgesi ile sezgisel puanlar, eğitim senaryoları ve analist raporları. 3000 olay, 5000 gösterge. Eğitim ve yerel oturum ayrıdır. node tests/investigation.mjs
 
 Malware Analysis Lab · /apps/workspace/#malware · 16 MB statik tarama. PE, dosya türü, entropi, VBA, PDF, JavaScript, YARA-X, SOC ve Intel aktarımı. Test için node tests/malware.mjs. İmza güveni doğrulanmaz. PDF akışları ve VBA p-code kapsam dışıdır.
+
+Network Forensics Pro · /apps/workspace/#networklab · PCAP ve PCAPNG Ethernet IPv4, Zeek, Suricata EVE, JA3/JA4, X.509, DNS, periyodik bağlantı ve aktarım hacmi incelemesi. TCP parçaları birleştirilmez. Test için node tests/network.mjs.
