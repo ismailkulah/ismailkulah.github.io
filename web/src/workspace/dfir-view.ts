@@ -311,6 +311,44 @@ export function setupForensic(transfer: Transfer) {
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 	}
+	click("win", () => {
+		const data = filtered.filter(
+			(x) => x.fields.EventID || x.fields.EventId || x.fields.XML,
+		);
+		if (
+			!data.length ||
+			data.some(
+				(x) => x.fields.XML && +x.fields.XMLLength > x.fields.XML.length,
+			)
+		) {
+			put(
+				"state",
+				t(
+					"Tam EVTX dosyasını Windows Logs ekranında aç.",
+					"Open the full EVTX file in Windows Logs.",
+				),
+			);
+			return;
+		}
+		const xml = data.filter((x) => x.fields.XML);
+		if (xml.length && xml.length !== data.length) {
+			put(
+				"state",
+				t("Önce EVTX kaynağını filtrele.", "Filter to the EVTX source first."),
+			);
+			return;
+		}
+		document.dispatchEvent(
+			new CustomEvent("windows-events", {
+				detail: {
+					sample: demo,
+					text: xml.length
+						? "<Events>" + xml.map((x) => x.fields.XML).join("") + "</Events>"
+						: JSON.stringify(data.map((x) => ({ _time: x.utc, ...x.fields }))),
+				},
+			}),
+		);
+	});
 	click("soc", () => submit(traces(filtered, files), demo));
 	click("intel", () => {
 		const items: IntelItem[] = [];

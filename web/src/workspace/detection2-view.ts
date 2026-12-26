@@ -552,12 +552,16 @@ export function setupD2(
 			"Detection Lab",
 		);
 	document.addEventListener("replay-events", (e) => {
-		const { items, sample, network } = (e as CustomEvent).detail;
+		const { items, sample, network, windows, yaml } = (e as CustomEvent).detail;
 		imported(
-			val("yaml").trim() || demos[network ? 2 : 0].yaml,
+			windows ? yaml : val("yaml").trim() || demos[network ? 2 : 0].yaml,
 			JSON.stringify(items),
 			sample,
-			network ? "Network Forensics" : "Threat Hunting",
+			windows
+				? "Windows Logs"
+				: network
+					? "Network Forensics"
+					: "Threat Hunting",
 		);
 		run();
 	});

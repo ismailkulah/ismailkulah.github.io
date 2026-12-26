@@ -1,0 +1,71 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==="tr"?a:b
+---
+<div id="winlog" hidden>
+<div class="whero"><small>14　 /　 ENDPOINT FORENSICS</small>
+<h2>Windows Event<br/>Log Analyzer <em>PRO</em></h2>
+<p>{t("Logları tek bir zaman çizelgesinde birleştir. İlk olarak bir örnek vaka seç veya kendi kayıtlarını yükle.","Merge logs into one timeline. Choose a guided case or upload your own records.")}</p>
+<svg viewBox="0 0 240 160" aria-hidden="true">
+{[0,1,2,3,4].map(i=><path d={'M0 '+(20+i*30)+' H240'} stroke="#244867"/>)}
+{Array.from({length:34},(_,i)=><rect x={i*7} y={140-[18,28,42,24,12,30,65,28,23,17,8,24,46,82,110,65,32][i%17]} width="4" height={[18,28,42,24,12,30,65,28,23,17,8,24,46,82,110,65,32][i%17]} fill={i%17===14?"#ff946e":"#51e0c9"}/>)}
+<path d="M1 5V150" stroke="white" class="wsweep"/></svg></div>
+<section><small>01　 /　{t("REHBERLİ VAKALAR","GUIDED CASES")}</small><div id="w-cases"></div>
+<p id="w-guide"></p>
+<input id="w-file" aria-label="Windows logs" type="file" multiple accept=".evtx,.xml,.json,.jsonl,.csv"/>
+<textarea id="w-text" rows="4" aria-label="Event data" placeholder={t("XML, JSON, JSONL veya CSV yapıştır. EventID, Channel, Computer ve saat dilimli _time kullan.","Paste XML, JSON, JSONL or CSV. Include EventID, Channel, Computer and _time with timezone.")}></textarea>
+<p>{t("Yerel analiz · Dosya seçimi metnin yerini alır. En fazla 32 MB ve 20.000 olay. Betikler çalıştırılmaz.","Local analysis · Files replace text. Up to 32 MB and 20,000 events. Scripts never run.")}</p>
+<button id="w-run">{t("Analiz et","Analyze")} ↗</button><button id="w-clear">{t("Temizle","Clear")}</button>
+<span role="status" id="w-state"></span>
+<details><summary>Event ID · {t("Başvuru kütüphanesi","Reference library")}</summary><input id="w-ref" placeholder="4624 · Sysmon" aria-label="Event ID"/><div id="w-book"></div></details></section>
+<div hidden id="w-out">
+<section><small>02　 /　{t("İNCELEME","INVESTIGATION")}</small>
+<div id="w-stats"></div><p id="w-notice"></p>
+<p>{t("Puan inceleme önceliğidir. Bir Sigma eşleşmesi 30 puan ekler. Diğer gerekçeler olayda gösterilir. Üst sınır 100. Eşleşme olmaması güvenliği kanıtlamaz.","Score indicates review priority. Sigma adds 30 once. Other reasons appear per event. Maximum 100. No hits do not imply safety.")}</p>
+<div class="wbar"><input id="w-find" placeholder={t("IP, kullanıcı, süreç, ID…","IP, user, process, ID…")} aria-label="Filter"/>
+<select id="w-channel" aria-label="Channel"><option value="">{t("Tüm kanallar","All channels")}</option>{["Security","System","PowerShell","Sysmon","?"].map(x=><option>{x}</option>)}</select>
+<select id="w-risk" aria-label="Risk"><option value="0">{t("Tüm olaylar","All events")}</option><option value="1">1+</option><option value="50">50+</option><option value="sigma">SigmaHQ</option></select>
+<button id="w-reset">{t("Sıfırla","Reset")}</button></div>
+<div id="w-entities"></div>
+<h3>UTC　/　<span id="w-count"></span></h3>
+<div id="w-time"></div><p id="w-range"></p>
+<div class="wgrid"><div><div id="w-list"></div><button id="w-more">+ 50</button></div><article id="w-detail"></article></div>
+<details><summary>{t("Süreç ağacı","Process tree")}</summary><p>{t("Cihaz ve GUID önceliklidir. PID tekrar kullanılabilir. Bağları zaman bilgisiyle doğrula.","Host and GUID preferred. PIDs can repeat. Check links against timestamps.")}</p><div id="w-tree"></div></details>
+</section>
+<section><small>03　 /　{t("FİLTRELENEN OLAYLAR","FILTERED EVENTS")}</small>
+<p>{t("Rapor ham kayıt alanlarını içerir. Paylaşmadan önce hassas verileri kontrol et.","Reports include raw fields. Review sensitive data before sharing.")}</p>
+<input id="w-case" placeholder="Case ID" aria-label="Case ID"/><textarea id="w-notes" rows="2" placeholder={t("Analist notları","Analyst notes")} aria-label="Notes"></textarea>
+<p>{t("Detection 2.0 ilk eşleşen Sigma kuralını açar. Eşleşme yoksa ilk olayın ID’sinden örnek kural üretir.","Detection 2.0 opens the first matching Sigma rule or builds a sample from the first event ID.")}</p>
+<button id="w-soc">SOC Investigation →</button><button id="w-intel">Threat Intel →</button><button id="w-d2">Detection 2.0 →</button>
+<button id="w-json">JSON ↓</button><button id="w-html">HTML ↓</button><button id="w-print">{t("Yazdır / PDF","Print / PDF")}</button><p id="w-msg" role="status"></p>
+</section></div></div>
+<style is:global>
+#winlog{--wa:#76eed5;color:#edf6ff;min-width:0;overflow-wrap:anywhere}
+#winlog .whero,#winlog section{background:#101e33;border:1px solid #2e425c;padding:clamp(14px,3vw,30px);border-radius:21px;margin-bottom:16px}
+#winlog .whero{position:relative;background:radial-gradient(circle at 92% 70%,#154c59,transparent 56%),#0b1931}
+#winlog .whero svg{position:absolute;width:30%;right:4%;top:14%;height:72%}
+#winlog .whero p{max-width:62%}
+#winlog h2{color:white;font:700 clamp(25px,3.8vw,52px)/1.04 system-ui;letter-spacing:-.05em;margin:20px 0}
+#winlog em,#winlog small,#winlog summary,#w-guide,#w-state{color:var(--wa);font:600 13px/1.6 monospace;letter-spacing:.04em}
+#winlog p{font-size:14px;line-height:1.6;color:#bccfe2}
+#winlog button,#winlog input,#winlog select,#winlog textarea{background:#091628;color:#e3f1ff;border:1px solid #324964;max-width:100%;min-width:0;border-radius:10px;padding:10px;margin:3px 0;font-size:14px}
+#winlog textarea{width:100%;display:block;font-family:monospace}
+#winlog button{cursor:pointer;white-space:normal}
+#winlog button:is(:hover,[aria-pressed=true]),#winlog #w-run{background:var(--wa);color:#102137}
+#winlog details{margin-top:16px}#winlog summary{cursor:pointer}
+#w-cases,#w-stats,.wbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0}
+#winlog #w-cases button,#w-stats div{background:linear-gradient(130deg,#223d60,#14263f);padding:16px 9px;text-align:left;border-radius:12px;color:white}
+#winlog #w-cases button:hover{border-color:var(--wa)}
+#w-stats b{display:block;color:var(--wa);font-size:26px}
+#w-time{display:flex;align-items:end;height:85px;gap:3px}
+#winlog #w-time button{padding:0;flex:1;background:#5bd4cb;border:0;border-radius:4px;min-height:6px}
+#winlog #w-time .hot{background:#ff9e76}#winlog #w-time button:hover{background:white}
+.wgrid{display:grid;grid-template-columns: minmax(0,4fr) minmax(0,5fr);gap:12px}
+#w-list,#w-tree,#w-detail,#w-book{max-height:540px;overflow:auto}
+#winlog :is(#w-list,#w-tree) button{display:block;text-align:left;width:100%;white-space:pre-wrap;font:13px/1.6 monospace}
+#winlog #w-list .hot{border-left:4px solid coral}
+#w-detail{background:#071426;padding:15px;border-radius:14px}
+#winlog pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c8dcf2;font:13px/1.5 monospace}
+@keyframes wsweep{to{transform:translateX(238px)}}@media(prefers-reduced-motion:no-preference){.wsweep{animation:wsweep 5s linear infinite}}
+@media(max-width:800px){.wgrid{grid-template-columns:minmax(0,1fr)}#w-cases,#w-stats,.wbar{grid-template-columns:repeat(2,minmax(0,1fr))}#winlog .whero svg{display:none}#winlog .whero p{max-width:100%}#w-list{max-height:270px}}
+@media print{body:has(#w-paper)>:not(#w-paper){display:none!important}#w-paper{color:black!important;background:white;font:11pt/1.5 system-ui}#w-paper :is(p,pre){color:black;white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible}}
+</style>

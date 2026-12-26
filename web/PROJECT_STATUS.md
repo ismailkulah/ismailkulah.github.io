@@ -27,3 +27,7 @@ Network Forensics Pro · /apps/workspace/#networklab · PCAP ve PCAPNG Ethernet 
 ## Detection Engineering 2.0
 
 /apps/workspace/#detection2 altında dört açıklamalı senaryo, yerel Sigma testi, eşik ve istisna karşılaştırması, ATT&CK haritası, altı ürün için sorgu taslakları ve JSON raporu eklendi. Sigma Studio, Detection Lab, Threat Hunting ve Network Forensics üzerinden veri alınabilir. Eşleşmeler SOC Investigation ve Threat Intel'e aktarılabilir. Etiketli ölçümler test kümesine özgüdür. Ürün konsollarında sorgu doğrulaması yapılmadı.
+
+## Windows Event Log Analyzer Pro
+
+/apps/workspace/#winlog altında EVTX, XML, JSON(L) ve CSV analizi, dört rehberli vaka, kanal bazlı Event ID kütüphanesi, oturum korelasyonu, PowerShell blokları, süreç ağacı, SigmaHQ taraması ve ATT&CK etiketleri eklendi. Forensic Lab üzerinden aktarım, SOC Investigation, Threat Intel ve Detection 2.0 bağlantıları bulunur. JSON ve HTML raporları ile yazdırma üzerinden PDF desteklenir. Yerel giriş 32 MB ve 20.000 olayla sınırlıdır. Zamanı eksik olaylar zaman korelasyonuna alınmaz. Desteklenmeyen Sigma kuralları ve işlem sınırları arayüzde belirtilir.
