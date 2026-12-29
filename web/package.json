@@ -39,7 +39,7 @@
 		"reflect-metadata": "0.2.2",
 		"sql.js": "1.17.0",
 		"string_decoder": "1.4.0",
-		"tldts-icann": "7.6.8",
+		"tldts-icann": "7.6.10",
 		"typescript": "5.9.3",
 		"yaml": "2.9.1"
 	},
