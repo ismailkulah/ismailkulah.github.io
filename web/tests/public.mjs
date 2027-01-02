@@ -5,10 +5,13 @@ import assert from "node:assert/strict";
 const routes = [
 	"",
 	"about/",
+	"hardware/",
 	"projects/",
 	"projects/time/",
 	"blog/",
-	"blog/utc/",
+	...readdirSync("src/posts")
+		.filter((name) => name.endsWith(".md"))
+		.map((name) => "blog/" + name.slice(0, -3) + "/"),
 	"blog/notes/",
 	"apps/",
 	"lab/",
@@ -31,10 +34,9 @@ const routes = [
 		"digest",
 		"privacy",
 		"unicode",
-		"frequency",
+
 		"redact",
 		"signature",
-		"uuid",
 	].map((id) => "apps/" + id + "/"),
 ];
 import { existsSync } from "node:fs";

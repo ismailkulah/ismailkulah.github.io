@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { lab } from "../src/lab/catalog.ts";
+
 import { soc } from "../src/soc/catalog.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,12 +8,10 @@ const p = await browser.newPage({ viewport: { width: 375, height: 812 } });
 p.setDefaultTimeout(5000);
 const base = (process.env.SOC_SITE || "http://127.0.0.1:4321") + "/apps/";
 await p.goto(base);
-await p.click('[data-group="SOC"]');
-assert.equal(
-	await p.locator(".tile:visible").count(),
-	7 + lab.filter((a) => a[1] === "SOC").length,
-);
-await p.fill("input[type=search]", "Windows");
+assert.equal(await p.locator("[data-group]").count(), 6);
+await p.click('[data-group="Forensics"]');
+assert.ok((await p.locator(".tile:visible").count()) > 4);
+await p.fill("input[type=search]", "EVTX");
 assert.equal(await p.locator(".tile:visible").count(), 1);
 for (const [id] of soc) {
 	await p.goto(base + id + "/");

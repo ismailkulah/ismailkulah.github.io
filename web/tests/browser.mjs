@@ -7,7 +7,7 @@ const p = await b.newPage({
 	colorScheme: "light",
 	viewport: { width: 1200, height: 800 },
 });
-const base = "http://127.0.0.1:4321";
+const base = process.env.SOC_SITE || "http://127.0.0.1:4321";
 p.on("response", (r) => {
 	if (r.status() >= 400) console.error(r.status(), r.url());
 });

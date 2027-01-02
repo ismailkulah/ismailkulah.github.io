@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
@@ -31,18 +32,18 @@ const report = JSON.parse(
 );
 assert.equal(report.stats.precision, 0.5);
 assert.equal(report.stats.recall, 1);
-await p.click("[data-tab=matrix]");
+await openTool(p,"matrix");
 await p.click("#grid button.mapped");
 await p.click("#rulelink");
 assert.ok(await p.inputValue("#yaml"));
-await p.click("[data-tab=case]");
+await openTool(p,"case");
 await p.click("#case-demo");
 await p.waitForSelector("#case-results details");
 assert.match(await p.textContent("#case-results"), /example.org/);
 await p.click("#case-intel");
 await p.waitForSelector("#ti-list button");
 assert.match(await p.innerText("#ti-list"), /example.org/);
-await p.click("[data-tab=case]");
+await openTool(p,"case");
 await p.fill("#notes", "demo-note");
 await p.click("#tovault");
 const key = crypto.randomUUID();
@@ -50,7 +51,7 @@ await p.fill("#secret", key);
 const dl = p.waitForEvent("download");
 await p.click("#seal");
 const path = await (await dl).path();
-await p.click("[data-tab=case]");
+await openTool(p,"case");
 await p.fill("#notes", "changed");
 await p.click("#tovault");
 await p.fill("#secret", key);
@@ -58,7 +59,7 @@ await p.setInputFiles("#sealed", path);
 await p.click("#openvault");
 await p.waitForSelector("#notes");
 assert.equal(await p.inputValue("#notes"), "demo-note");
-await p.click("[data-tab=engineering]");
+await openTool(p,"engineering");
 for (const [i, match] of [
 	/DeviceProcessEvents/,
 	/4 → 2/,
@@ -77,7 +78,7 @@ for (const [i, match] of [
 	if (i === 0) assert.equal(await p.locator("#eresults button").count(), 6);
 	if (i === 4) assert.doesNotMatch(await p.innerText("#eresults"), /LAB-02/);
 }
-await p.click("[data-tab=hunt]");
+await openTool(p,"hunt");
 await p.waitForSelector("#h-list summary");
 assert.equal(await p.locator("#h-nav button").count(), 17);
 assert.match(await p.innerText("#h-list"), /60.0 s/);
@@ -109,7 +110,7 @@ await p.waitForSelector("#h-list summary");
 assert.match(await p.innerText("#h-list"), /<b>text/);
 await p.click("#h-demo");
 await p.waitForSelector("#h-list summary");
-await p.click("[data-tab=forensic]");
+await openTool(p,"forensic");
 for (let i = 0; i < 10; i++) {
 	await p.locator("#f-guides button").nth(i).click();
 	await p.locator("#f-try").press("Enter");
@@ -217,7 +218,7 @@ for (const section of [
 	"hunt",
 	"forensic",
 ]) {
-	await p.click("[data-tab=" + section + "]");
+	await openTool(p,section);
 	assert.ok(
 		await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 		section,

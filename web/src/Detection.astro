@@ -3,7 +3,7 @@ const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
 ---
 <section id="detect">
 <div class="sky"><div><small>ATT&CK®　/　SIEM + EDR</small>
-<h2>{t('Teknikten alarma','From technique to alert')}</h2>
+<h1>ATT&CK Rule Map</h1>
 <p>{t('Davranışı araştır, kuralı seç ve kendi verinde ölç.','Explore behavior, select a rule and measure on your data.')}</p>
 <div id="stats"></div></div>
 <svg viewBox="0 0 240 240" aria-hidden="true">
@@ -16,14 +16,26 @@ const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
 <label>{t('Matris','Matrix')}<select id="matrix"><option>Enterprise</option><option>Mobile</option><option>ICS</option></select></label>
 <label>{t('Taktik','Tactic')}<select id="phase"></select></label>
 <label>{t('Teknik, kural veya veri kaynağı','Technique, rule or data source')}<input id="find" placeholder="T1059.001 · PowerShell · Sysmon"/></label>
-<label>{t('Kapsam','Coverage')}<select id="scope"><option>{t('Tümü','All')}</option><option>SigmaHQ</option><option>{t('Hazır sorgu','Query ready')}</option></select></label>
+<label>Platform<select id="os-filter"></select></label>
+<label>{t('Kapsam','Coverage')}<select id="scope"><option>{t('Tümü','All')}</option><option>SigmaHQ</option><option>{t('Hazır sorgu','Query ready')}</option><option>Splunk</option><option>Atomic Red Team</option><option>{t("Sigma + Splunk yok","No Sigma or Splunk")}</option><option>{t("Envanter dışı","Outside inventory")}</option></select></label>
 </div>
+<details><summary>{t("Kendi kapsamımı karşılaştır","Compare my coverage")}</summary>
+<label>{t("Etkin teknik ID’lerini gir. Örneğin T1059.001, T1110. Yalnızca listendeki etiketler sayılır.","Paste deployed technique IDs such as T1059.001, T1110. Only supplied IDs count.")}<input id="inventory" maxlength="50000"/></label>
+<p id="map-metrics"></p><button id="map-export">{t("Filtrelenen haritayı indir","Export filtered map")} · JSON</button></details>
 <p id="tactic"></p>
-<div class="layout"><aside><div id="count" role="status"></div><div id="list"></div><button id="more">{t('Daha fazla','Load more')}</button></aside>
+<button id="map-toggle" aria-pressed="false">{t("Tabloda karşılaştır","Compare in table")}</button>
+<div id="map-grid" hidden><div class="map-scroll" tabindex="0" role="region" aria-label="ATT&CK">
+<table><thead><tr><th>ATT&CK</th><th>Platform</th><th>Atomic</th><th>Sigma</th><th>Splunk</th><th>{t("Envanter","Inventory")}</th></tr></thead><tbody id="map-body"></tbody></table></div>
+<button id="map-next">{t("Daha fazla","More")}</button></div>
+<div class="layout" id="map-inspect"><aside><div id="count" role="status"></div><div id="list"></div><button id="more">{t('Daha fazla','Load more')}</button></aside>
 <div id="detail">
 <small id="tid"></small><h2 id="name"></h2><p id="summary"></p>
 <div id="tags"></div><div id="source"></div>
-<details open><summary>{t('Tespit stratejisi ve telemetri','Detection strategy and telemetry')}</summary><div id="analytics"></div></details>
+<div id="map-totals"></div>
+<p id="map-note"></p>
+<details><summary id="atomic-count"></summary><div id="atomic-tests"></div></details>
+<details><summary id="splunk-count"></summary><div id="splunk-rules"></div></details>
+<details><summary>{t('Tespit stratejisi ve telemetri','Detection strategy and telemetry')}</summary><div id="analytics"></div></details>
 <details id="library"><summary id="rulecount"></summary><div id="rules"></div></details>
 <section class="studio">
 <small>02 / QUERY STUDIO</small>
@@ -54,12 +66,12 @@ const t=(tr:string,en:string)=>Astro.props.l==='tr'?tr:en
 <style>
 #detect{--mint:#74f2ca;overflow-wrap:anywhere}
 .sky{position:relative;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(18px,4vw,48px);color:#f0f7ff;background:radial-gradient(circle at 84% 50%,#103f45,transparent 35%),linear-gradient(115deg,#151931,#0a1423);border-radius:26px;overflow:hidden}
-.sky p{color:#bac9e0}.sky small,.sky #stats{color:var(--mint);font:14px/1.7 monospace}.sky h2{font-size:clamp(1.7rem,4vw,3rem);margin:20px 0 0}.sky svg{width:24%;min-width:110px}.sweep{transform-origin:center;animation:radar 6s linear infinite}#pause{position:absolute;bottom:10px;right:10px;color:white;border-color:#7394a7;background:#102634}
+.sky p{color:#bac9e0}.sky small,.sky #stats{color:var(--mint);font:14px/1.7 monospace}.sky h1{font-size:clamp(1.7rem,4vw,3rem);margin:20px 0 0}.sky svg{width:24%;min-width:110px}.sweep{transform-origin:center;animation:radar 6s linear infinite}#pause{position:absolute;bottom:10px;right:10px;color:white;border-color:#7394a7;background:#102634}
 @keyframes radar{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sweep{animation:none}#pause{display:none}}
 .filters,.controls{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
 label{display:block;min-width:0;flex:1;font-size:.9rem;font-weight:650}
-.filters label:nth-child(3){flex:2}
+.filters label:nth-child(3){flex:1.7}
 #detect :is(input,select){display:block;width:100%;min-width:0;box-sizing:border-box;margin:7px 0 12px;background:var(--bg);color:var(--fg)}
 .layout{display:grid;grid-template-columns:27% minmax(0,1fr);gap:28px;align-items:start}
 aside{max-height:82vh;overflow:auto;position:sticky;top:10px;border:1px solid var(--line);border-radius:18px;padding:10px}
@@ -68,7 +80,9 @@ aside{max-height:82vh;overflow:auto;position:sticky;top:10px;border:1px solid va
 #list :global(button){text-align:left;display:block;width:96%;border-color:transparent;line-height:1.6}
 #detect :global(button[aria-pressed=true]){background:#5137bd;color:white}
 #detect :global(button:hover){border-color:var(--accent)}
-#detail h2{margin:12px 0}
+#map-inspect[hidden],#map-grid[hidden]{display:none}.map-scroll{max-width:100%;overflow:auto;max-height:70vh;margin:14px 0}.map-scroll table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}.map-scroll th{background:var(--bg);position:sticky;top:0}.map-scroll :global(td),.map-scroll th{padding:12px;border-bottom:1px solid var(--line)}.map-scroll :global(button){text-align:left}.map-scroll :global(td:nth-child(n+3)){font-family:monospace}
+#map-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#map-totals :global(div){background:#112840;color:#a6ffea;white-space:pre-line;font:600 14px/1.8 monospace;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+#map-note{color:var(--muted)}#detail h2{margin:12px 0}
 #detail p,#tactic{font-size:1rem;max-width:none}
 details{border-top:1px solid var(--line);padding:18px 0}
 summary{cursor:pointer;font-weight:750}

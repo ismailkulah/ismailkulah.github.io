@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -59,11 +60,11 @@ try {
 	await p.click("#nf-soc");
 	await p.waitForSelector("#ic-events summary");
 	assert.match(await p.innerText("#ic-events"), /Network/);
-	await p.click("[data-tab=networklab]");
+	await openTool(p,"networklab");
 	await p.click("#nf-intel");
 	await p.waitForSelector("#ti-list button");
 	assert.match(await p.innerText("#ti-list"), /203.0.113.8/);
-	await p.click("[data-tab=networklab]");
+	await openTool(p,"networklab");
 	await p.click("#nf-clear");
 	const cert = new X509Certificate(rootCertificates[0]),
 		raw = cert.raw;

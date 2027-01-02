@@ -1,0 +1,9 @@
+---
+import {hubs,toolsFor} from "./centers"
+const {l,home}=Astro.props,en=l==="en",base=en?"/en/apps/":"/apps/",tools=toolsFor(en)
+---
+{home?<section class="hubs">{hubs.map(([name,tr,eng],i)=><a href={base+"#"+name} class="hub"><small>0{i+1}　↗</small><strong>{name}</strong><div>{en?eng:tr}</div></a>)}</section>:<section>
+<label class="toolsearch">{en?"Search tools":"Araç ara"} <input type="search" placeholder="EVTX, Sigma, IOC…"/> <output>{tools.length}</output></label>
+<div class="groups">{["",...hubs.map(h=>h[0])].map(g=><button data-group={g} aria-pressed={!g}>{g||(en?"All":"Tümü")}</button>)}</div>
+<div class="cards">{tools.map(x=><a class="tile" data-group-id={x.group} data-search={[x.title,x.note,x.group,x.id].join(" ")} href={base+x.path}><small>{x.group}</small><strong>{x.title} ↗</strong><div>{x.note}</div></a>)}</div>
+</section>}

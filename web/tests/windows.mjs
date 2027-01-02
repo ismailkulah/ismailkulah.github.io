@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -43,7 +44,7 @@ try {
 		await wait();
 		return (await save()).events;
 	};
-	const back = () => p.click("[data-tab=winlog]");
+	const back = () => openTool(p,"winlog");
 	if (process.env.WIN_SAMPLE) {
 		await p.setInputFiles("#w-file", process.env.WIN_SAMPLE);
 		await p.click("#w-run");

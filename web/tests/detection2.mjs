@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -74,12 +75,12 @@ try {
 	await lesson(2);
 	await p.click("#de-soc");
 	await p.waitForSelector("#ic-events summary");
-	await p.click("[data-tab=detection2]");
+	await openTool(p,"detection2");
 	await p.click("#de-intel");
 	await p.waitForSelector("#ti-list button");
-	await p.click("[data-tab=detection2]");
+	await openTool(p,"detection2");
 	await p.click("#de-clear");
-	await p.click("[data-tab=networklab]");
+	await openTool(p,"networklab");
 	await p.locator("#nf-demos button").nth(1).click();
 	await p.waitForSelector("#nf-body");
 	await p.click("#nf-d2");

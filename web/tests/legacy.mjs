@@ -7,7 +7,7 @@ const aliases = {
 	"file-hash-checker": "hash",
 	"file-signature-detector": "signature",
 	"url-defanger": "defang",
-	"log-analyzer": "frequency",
+	"log-analyzer": "syslog",
 };
 const names =
 	"crypto-lab crypto-lab-v2 ctf-flag-finder hash-identifier image-metadata-analyzer ip-lookup jwt-decoder mac-lookup mitre-attack-lookup redteam-toolkit regex-tester reverse-shell-gen security-headers subdomain-finder timeline-explorer universal-log-parser".split(

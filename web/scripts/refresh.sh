@@ -22,3 +22,10 @@ for tag in $(seq 2002 "$year") modified; do
 done
 curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 150 'https://services.nvd.nist.gov/rest/json/cves/2.0?hasKev' -o reports/intel/nvdkev.json
 node --max-old-space-size=5120 scripts/vic.mjs
+
+# Technique metadata only. Retain last validated index on upstream downtime.
+if ! (curl -fsSL --proto '=https' --proto-redir '=https' --max-time 60 https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/Indexes/Indexes-CSV/index.csv -o reports/intel/atomic.csv &&
+curl -fsSL --proto '=https' --proto-redir '=https' --max-time 100 https://codeload.github.com/splunk/security_content/tar.gz/refs/heads/develop -o reports/intel/sp.tar.gz &&
+python3 scripts/rulemap.py reports/intel/atomic.csv reports/intel/sp.tar.gz); then
+ echo "::warning::Using last validated rule map"
+fi

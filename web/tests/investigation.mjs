@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -54,16 +55,16 @@ try {
 	await p.locator("#ic-mitre button").nth(1).click();
 	await p.waitForSelector("#lookup");
 	assert.match(await p.inputValue("#lookup"), /^T/);
-	await p.click("[data-tab=investigation]");
+	await openTool(p,"investigation");
 	await p.click("#ic-intel");
 	await p.waitForSelector("#ti-list button");
 	await p.click("#ti-soc");
 	await p.waitForSelector("#ic-result");
-	await p.click("[data-tab=hunt]");
+	await openTool(p,"hunt");
 	await p.waitForSelector("#h-list summary");
 	await p.click("#h-soc");
 	await p.waitForSelector("#ic-result");
-	await p.click("[data-tab=forensic]");
+	await openTool(p,"forensic");
 	await p.click("#f-demo");
 	await p.waitForSelector("#f-report");
 	await p.click("#f-soc");

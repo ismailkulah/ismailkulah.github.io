@@ -72,8 +72,17 @@ document.addEventListener("open-vic", (e) => {
 function tab(k: string, id = "") {
 	if (k === "detection2") d2.activate();
 	if (k === "vic") openVic(id);
+	if (
+		!location.hash.match(/^#(incident-|intel-)/) &&
+		!(k === "studio" && location.hash.startsWith("#rule-"))
+	)
+		history.replaceState(null, "", "#" + k);
 	for (const b of tabs) {
 		const name = b.dataset.tab!;
+		if (name === k) {
+			const group = b.closest("details");
+			if (group) group.open = true;
+		}
 		el(name).hidden = name !== k;
 		b.setAttribute("aria-pressed", String(name === k));
 	}

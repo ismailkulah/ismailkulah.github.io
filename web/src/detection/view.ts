@@ -1,3 +1,4 @@
+import extra from "./map.json";
 import index from "./index.json";
 import { telemetry, alarm, profiles, platforms, query, replay } from "./engine";
 const tr = document.documentElement.lang === "tr";
@@ -73,6 +74,32 @@ for (const r of rules)
 	}
 const mapped = (x: Tech) =>
 	Array.from(new Set([x.id, ...x.aliases].flatMap((id) => byId.get(id) || [])));
+const other = new Map<string, typeof extra.rules>();
+for (const r of extra.rules)
+	for (const id of r.ids) other.set(id, [...(other.get(id) || []), r]);
+const coverage = new Map<
+	string,
+	{ spl: typeof extra.rules; atomic: string[] }
+>();
+for (const m of matrices)
+	for (const x of m.techniques) {
+		const ids = [x.id, ...x.aliases];
+		coverage.set(x.id, {
+			spl: [...new Set(ids.flatMap((id) => other.get(id) || []))],
+			atomic: Object.values(
+				Object.assign(
+					{},
+					...ids.map(
+						(id) =>
+							(extra.tests as Record<string, Record<string, string>>)[id] || {},
+					),
+				),
+			),
+		});
+	}
+let supplied = new Set<string>();
+const deployed = (x: Tech) =>
+	[x.id, ...x.aliases].some((id) => supplied.has(id));
 const key = (s: string) =>
 	s.toLowerCase().replaceAll("ı", "i").replaceAll("i̇", "i");
 let matrix = matrices[0],
@@ -95,6 +122,8 @@ for (const m of matrices)
 					...x.aliases,
 					x.name,
 					...x.platforms,
+					...coverage.get(x.id)!.spl.map((r) => r.title),
+					...coverage.get(x.id)!.atomic,
 					...x.analytics.flatMap((a) => [a.id, ...a.logs]),
 					...mapped(x).map((r) => r.title + " " + r.source),
 				].join(" "),
@@ -107,6 +136,10 @@ write(
 		" · " +
 		rules.length +
 		" SigmaHQ · " +
+		extra.rules.length +
+		" Splunk · " +
+		Object.values(extra.tests).reduce((a, x) => a + Object.keys(x).length, 0) +
+		" Atomic · " +
 		platforms.length +
 		" " +
 		t("ürün", "products"),
@@ -453,6 +486,39 @@ function show(x: Tech) {
 	for (const a of x.analytics)
 		card("analytics", a.id + " · " + a.summary + "\n" + a.logs.join(" / "));
 	const matches = mapped(x);
+	const { atomic, spl } = coverage.get(x.id)!;
+	write("map-totals", "");
+	for (const [label, n] of [
+		["Atomic", atomic.length],
+		["SigmaHQ", matches.length],
+		["Splunk", spl.length],
+	])
+		card("map-totals", label + "\n" + n);
+	write(
+		"map-note",
+		extra.date +
+			" · " +
+			t(
+				"Ortak ATT&CK etiketi. Testin yakalandığı doğrulanmadı.",
+				"Shared ATT&CK tag. Detection of a given test is unverified.",
+			) +
+			(supplied.size
+				? (deployed(x) ? " · ✓ " : " · — ") + t("Envanter", "Inventory")
+				: ""),
+	);
+	write("atomic-count", "Atomic Red Team · " + atomic.length);
+	write("atomic-tests", "");
+	for (const name of atomic) card("atomic-tests", name);
+	write("splunk-count", "Splunk Security Content · " + spl.length);
+	write("splunk-rules", "");
+	for (const r of spl) {
+		link(
+			"splunk-rules",
+			r.title,
+			"https://github.com/splunk/security_content/blob/develop/" + r.path,
+		);
+		el("splunk-rules").append(document.createElement("br"));
+	}
 	const q = key(input("find").value);
 	matches.sort(
 		(a, b) =>
@@ -475,7 +541,10 @@ function show(x: Tech) {
 		a.target = "_blank";
 		a.rel = "noopener noreferrer";
 		d.prepend(a, document.createElement("br"));
-const studio=document.createElement('a');studio.href='../workspace/#rule-'+encodeURIComponent(r.path);studio.textContent=' · Sigma Studio →';d.append(studio)
+		const studio = document.createElement("a");
+		studio.href = "../workspace/#rule-" + encodeURIComponent(r.path);
+		studio.textContent = " · Sigma Studio →";
+		d.append(studio);
 	}
 	if (!matches.length)
 		write("rules", t("Doğrudan eşleşme yok.", "No direct matches."));
@@ -486,7 +555,15 @@ function list() {
 	for (const x of filtered.slice(0, limit))
 		button(
 			"list",
-			x.id + " · " + x.name + (profiles[x.id] ? " ◆" : ""),
+			x.id +
+				" · " +
+				x.name +
+				" · Σ " +
+				mapped(x).length +
+				" / SPL " +
+				coverage.get(x.id)!.spl.length +
+				(deployed(x) ? " ✓" : "") +
+				(profiles[x.id] ? " ◆" : ""),
 			() => {
 				show(x);
 				for (const b of el("list").querySelectorAll("button"))
@@ -500,6 +577,59 @@ function list() {
 		);
 	el("more").hidden = limit >= filtered.length;
 }
+let shown = 60;
+function table() {
+	const body = el("map-body");
+	body.replaceChildren();
+	if (el("map-grid").hidden) return;
+	for (const x of filtered.slice(0, shown)) {
+		const tr = document.createElement("tr"),
+			entry = document.createElement("td"),
+			b = document.createElement("button");
+		b.textContent = x.id + " · " + x.name;
+		b.onclick = () => {
+			el("map-toggle").click();
+			show(x);
+			limit = Math.max(limit, filtered.indexOf(x) + 1);
+			list();
+			el("detail").scrollIntoView({ block: "start" });
+		};
+		entry.append(b);
+		tr.append(entry);
+		const r = coverage.get(x.id)!;
+		for (const val of [
+			x.platforms.join(", "),
+			r.atomic.length,
+			mapped(x).length,
+			r.spl.length,
+			supplied.size ? (deployed(x) ? "✓" : "—") : "?",
+		]) {
+			const td = document.createElement("td");
+			td.textContent = String(val);
+			tr.append(td);
+		}
+		body.append(tr);
+	}
+	if (!filtered.length) write("map-metrics", t("Eşleşme yok", "No matches"));
+	el("map-next").hidden = shown >= filtered.length;
+}
+el("map-next").onclick = () => {
+	shown += 60;
+	table();
+};
+el("map-toggle").onclick = () => {
+	const open = el("map-grid").hidden;
+	el("map-grid").hidden = !open;
+	el("map-inspect").hidden = open;
+	el("map-toggle").setAttribute("aria-pressed", String(open));
+	write(
+		"map-toggle",
+		open
+			? t("Teknik ayrıntısına dön", "Back to detail")
+			: t("Tabloda karşılaştır", "Compare in table"),
+	);
+	table();
+};
 function refresh() {
 	const phase = matrix.tactics.find((a) => a.key === select("phase").value);
 	const q = key(input("find").value.trim()),
@@ -516,8 +646,27 @@ function refresh() {
 	filtered = matrix.techniques.filter(
 		(x) =>
 			(!phase || x.phases.includes(phase.key)) &&
-			(!scope || (scope === 1 ? mapped(x).length : profiles[x.id])) &&
+			(!select("os-filter").value ||
+				x.platforms.includes(select("os-filter").value)) &&
+			(!scope ||
+				[
+					true,
+					mapped(x).length,
+					profiles[x.id],
+					coverage.get(x.id)!.spl.length,
+					coverage.get(x.id)!.atomic.length,
+					!mapped(x).length && !coverage.get(x.id)!.spl.length,
+					!deployed(x),
+				][scope]) &&
 			search.get(matrix.domain + x.id)?.includes(q),
+	);
+	write(
+		"map-metrics",
+		t("Filtredeki envanter eşleşmeleri", "Filtered inventory matches") +
+			" · " +
+			filtered.filter(deployed).length +
+			" / " +
+			filtered.length,
 	);
 	const x =
 		filtered.find(
@@ -534,9 +683,18 @@ function refresh() {
 	if (x) show(x);
 	else reset();
 	list();
+	shown = 60;
+	table();
 }
 function init() {
 	matrix = matrices[select("matrix").selectedIndex];
+	const os = select("os-filter");
+	os.replaceChildren(new Option(t("Tümü", "All"), ""));
+	for (const name of [
+		...new Set(matrix.techniques.flatMap((x) => x.platforms)),
+	].sort())
+		os.add(new Option(name, name));
+	os.onchange = refresh;
 	const phase = select("phase");
 	phase.replaceChildren(new Option(t("Tüm taktikler", "All tactics"), ""));
 	for (const a of matrix.tactics)
@@ -551,5 +709,33 @@ el("more").onclick = () => {
 };
 select("matrix").onchange = init;
 select("phase").onchange = select("scope").onchange = refresh;
+input("inventory").oninput = () => {
+	supplied = new Set(
+		input("inventory")
+			.value.toUpperCase()
+			.match(/\bT[0-9]{4}(?:\.[0-9]{3})?\b/g) || [],
+	);
+	refresh();
+};
+el("map-export").onclick = () => {
+	const rows = filtered.map((x) => ({
+		id: x.id,
+		name: x.name,
+		inventory: deployed(x),
+		platforms: x.platforms,
+		sigma: mapped(x).map((r) => r.path),
+		splunk: coverage.get(x.id)!.spl.map((r) => r.path),
+		atomic: coverage.get(x.id)!.atomic,
+	}));
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(
+		new Blob([JSON.stringify({ revision, date: extra.date, rows }, null, 2)], {
+			type: "application/json",
+		}),
+	);
+	a.download = "coverage.json";
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
 input("find").oninput = refresh;
 init();

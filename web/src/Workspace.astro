@@ -13,7 +13,17 @@ import Engineering from "./Engineering.astro"
 const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 ---
 <section id="desk">
-<div class="rail"><small>IK / BLUE TEAM</small><button data-tab="studio">01　Sigma Studio</button><button data-tab="matrix">02　ATT&CK</button><button data-tab="case">03　{t('Vaka','Case')}</button><button data-tab="intel">04　Threat Intel</button><button data-tab="vault">05　{t('Kasa','Vault')}</button><button data-tab="engineering">06　Detection Lab</button><button data-tab="hunt">07　Threat Hunting</button><button data-tab="forensic">08　Forensic Lab</button><button data-tab="vic">09　Vulnerability Intel</button><button data-tab="investigation">10　Investigation</button><button data-tab="malware">11　Malware Lab</button><button data-tab="networklab">12　Network Forensics</button><button data-tab="detection2">13　Detection 2.0</button><button data-tab="winlog">14　Windows Logs</button><button data-tab="identity">15　AD Security</button><button id="palette">⌘ K　{t('Ara','Search')}</button></div>
+<div class="rail">
+{[
+['Analyze',['malware','Malware Lab'],['investigation','Investigation'],['case',t('Olay notları','Case notes')]],
+['Intelligence',['intel','Threat Intel'],['vic','CVE Explorer']],
+['Detection',['detection2',t('Kural testi','Replay')],['studio',t('Sigma editörü','Sigma editor')],['engineering',t('Gelişmiş test','Advanced lab')],['matrix','ATT&CK'],['hunt','Threat Hunting']],
+['Forensics',['forensic','Forensic Lab'],['winlog','Windows Logs'],['identity','↳ AD Security'],['networklab','Network']],
+['Utilities',['vault',t('Kasa','Vault')]]
+].map(([name,...items])=><details class="cluster" name="centers"><summary>{name}</summary>
+{name==="Detection"&&<a href="../detection/">Rule Map ↗</a>}{name==="Analyze"&&<a href="../phishing/">Phishing ↗</a>}
+{items.map(x=><button data-tab={x[0]}>{x[1]}</button>)}<a href={'../#'+name}>{t('Tüm araçlar','All tools')} ↗</a></details>)}
+<button id="palette">⌘ K　Sigma</button></div>
 <div class="pane">
 <Identity l={Astro.props.l}/><Windows l={Astro.props.l}/><Detection2 l={Astro.props.l}/><Network l={Astro.props.l}/><Malware l={Astro.props.l}/><Investigation l={Astro.props.l}/><Vic l={Astro.props.l}/><Forensic l={Astro.props.l}/><Hunt l={Astro.props.l}/><Engineering l={Astro.props.l}/><div id="studio">
 <small>DETECTION ENGINEERING</small><h2>Sigma Studio</h2>
@@ -22,7 +32,7 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 <label id="number" for="library"></label><select id="library"></select>
 <p id="origin"></p>
 <label>Sigma YAML<textarea id="yaml" rows="15" spellcheck="false" autocomplete="off"></textarea></label>
-<button id="studio-d2">Detection 2.0 →</button><button id="tolab">Detection Lab ↗</button><button id="validate">{t('Kontrol et ve dönüştür','Check and convert')}</button><button id="diff">{t('Farklar','Compare')}</button><button id="save">YAML ↓</button>
+<button id="studio-d2">{t('Kural testine aktar','Send to replay')} →</button><button id="tolab">{t('Gelişmiş test','Advanced lab')} ↗</button><button id="validate">{t('Kontrol et ve dönüştür','Check and convert')}</button><button id="diff">{t('Farklar','Compare')}</button><button id="save">YAML ↓</button>
 <details><summary>{t('Renkli önizleme','Syntax preview')}</summary><pre id="highlight"></pre></details>
 <div id="review" hidden>
 <small>DETECTION ENGINEERING / 02</small>
@@ -98,6 +108,7 @@ const t=(a:string,b:string)=>Astro.props.l==='tr'?a:b
 #grid :global(.mapped){background:#403574}
 #metrics{display:flex;gap:8px;flex-wrap:wrap}
 #metrics :global(span){background:#233650;padding:12px;border-radius:10px}
-@media(max-width:840px){#desk{display:block}.rail{display:flex;overflow:auto;padding:8px}.rail button{white-space:nowrap}.rail small{display:none}}
+.cluster summary{font-weight:700;font-size:.96rem;padding:6px 10px;cursor:pointer}.cluster[open] summary{color:#8feacb}.cluster{border-bottom:1px solid #35465e;padding:10px 0}.cluster a{display:block;color:#8feacb;letter-spacing:.1em;font:600 12px monospace;text-transform:uppercase;padding:6px 12px}#desk .cluster button{margin:1px 0;padding:8px 12px}
+@media(max-width:840px){#desk{display:block}.rail{padding:8px 12px}.cluster{padding:2px 0}.cluster a,#desk .cluster button{display:inline-block;width:auto;font-size:.82rem;letter-spacing:0;padding:6px}#desk #palette{display:none}}
 @media print{.rail,button,input,main>small,main>h1{display:none!important}#desk{display:block;background:white;color:black}.pane pre{max-height:none;overflow:visible}.pane :global(*){color:black!important;background:white!important}}
 </style>

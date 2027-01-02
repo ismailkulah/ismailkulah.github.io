@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const b = await chromium.launch({ channel: "chrome" });
@@ -14,7 +15,7 @@ try {
 		);
 		if (app === "phishing") await p.locator("#lessons button").first().click();
 		else {
-			await p.click("[data-tab=intel]");
+			await openTool(p,"intel");
 			await p.fill(
 				"#indicator",
 				"https://malware.testcategory.com/path?secret=abc\n10.1.1.1\nprivate.invalid",

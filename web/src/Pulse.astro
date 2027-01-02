@@ -1,0 +1,15 @@
+---
+const pts=Array.from({length:88},(_,i)=>{const a=i*2.39996,z=1-(i+.5)/44,r=Math.sqrt(1-z*z);return [210+155*r*Math.cos(a),187+155*z,Math.sin(a)*r]})
+---
+<svg class="pulse" viewBox="0 0 420 380" aria-hidden="true">
+<defs>
+<radialGradient id="halo"><stop stop-color="#22617c"/><stop offset="1" stop-color="#0a2039"/></radialGradient>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="19" height="19"><circle cx="1" cy="1" r="0.9" fill="#679bb1"/></pattern>
+</defs>
+<rect width="420" height="380" fill="url(#grid)" opacity=".5"/>
+<circle cx="210" cy="187" r="155" fill="url(#halo)" stroke="#80f7da"/>
+<g stroke="#5f9eb2" opacity=".52" fill="none">{[35,80,120,145].map(r=><><ellipse cx="210" cy="187" rx={r} ry="155"/><ellipse cx="210" cy="187" ry={r} rx="155"/></>)}</g>
+{pts.filter(p=>p[2]>0).map(([x,y],i)=><g><circle cx={x} cy={y} r={i%5?2:4} fill={i%5?"#94fbe1":"#ffb16c"}/>{i%5===0&&<circle class="ping" cx={x} cy={y} r="10" fill="none" stroke="#ffc689" style={"animation-delay:-"+i/9+"s"}/>}</g>)}
+<g transform="rotate(-24 210 187)" fill="none"><ellipse cx="210" cy="187" rx="216" ry="54" stroke="#72ffe3" opacity=".55"/><ellipse class="trace" cx="210" cy="187" rx="216" ry="54" stroke="white" stroke-width="3" stroke-dasharray="50 874"/></g>
+<path d="M10 36V10H36M410 340V366H384" stroke="#95e5d8" fill="none"/>
+</svg>

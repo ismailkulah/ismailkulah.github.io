@@ -18,7 +18,6 @@ for (const [id, input, expected] of [
 	["hex", "İ", "c4b0"],
 	["url", "a b", "a%20b"],
 	["defang", "https://example.org", "hxxps://example[.]org"],
-	["frequency", "a\nb\na", "2 × a"],
 	["unicode", "\u200B", "U+200B"],
 	["redact", "a@example.org 127.0.0.1", "[EMAIL] [IP]"],
 	["digest", "abc", "ba7816bf"],
@@ -32,8 +31,4 @@ for (const [id, input, expected] of [
 		(await processInput(id, input, false, true)).includes(expected),
 		id,
 	);
-assert.equal(
-	new Set((await processInput("uuid", "", false, true)).split("\n")).size,
-	10,
-);
 assert.match(await signature(new File(["%PDF-"], "a"), true), /^PDF/);

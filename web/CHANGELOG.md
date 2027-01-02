@@ -32,3 +32,11 @@ Network Forensics Pro · /apps/workspace/#networklab · PCAP ve PCAPNG Ethernet 
 ## Active Directory Security Analyzer
 
 /apps/workspace/#identity altında Windows Security kayıtlarında hesap ve grup değişiklikleri, ayrıcalıklı oturumlar, Kerberos ve NTLM için yerel analiz eklendi. Dört rehberli vaka, bağlantılı olaylar, Windows Logs ile çift yönlü aktarım, SOC Investigation, Threat Intel ve filtrelenmiş JSON raporu bulunur. Sonuçlar yüklenen olaylara dayanır. Canlı dizin bağlantısı yoktur. Test bağımlılığı ws 8.23.4 sürümüne güncellendi.
+
+## Beş merkez ve araştırma kütüphanesi
+
+Ana sayfada ve çalışma alanında Analyze, Intelligence, Detection, Forensics ve Utilities grupları kullanılıyor. Windows ve AD tek katalog girişinde, Sigma editörü, gelişmiş test ve kural denemesi Detection altında. Tekrarlanan kartlar ana katalogdan çıkarıldı. Özel ayrıştırıcıların eski bağlantıları korunuyor. UUID ve satır sıklığı araçları kaldırıldı.
+
+ATT&CK Rule Map teknik etiketlerine göre Atomic Red Team test adlarını, Splunk Security Content üretim kurallarını ve SigmaHQ kaynaklarını karşılaştırır. Harita kaynağı komut içermez. Katalog eşleşmeleri çalıştırılmış test sonucu değildir. Mevcut altı saatlik yayın döngüsü yeni dizini de günceller. Ek kaynak kesintisinde son doğrulanan kayıtlı kopya kullanılır.
+
+Blogda 20 yeni iki dilli içerik, 41 açılır yanıt, kaynaklar ve ilgili araç bağlantıları var. Donanım sayfası üç özgün şematik 3B model içerir. WebGL yoksa SVG kullanılır.

@@ -21,25 +21,27 @@ export const labels = {
 		"Ana sayfa",
 		"Hakkımda",
 		"Projeler",
-		"Uygulamalar",
+		"Araçlar",
 		"Blog",
 		"Cyber Lab",
 		"İletişim",
 		"Özgeçmiş",
 		"Zaman dönüştürücü",
 		"Proje detayı",
+		"Donanım",
 	],
 	en: [
 		"Home",
 		"About",
 		"Projects",
-		"Apps",
+		"Tools",
 		"Blog",
 		"Cyber Lab",
 		"Contact",
 		"Résumé",
 		"Time converter",
 		"Project details",
+		"Hardware",
 	],
 };
 export const routes = [
@@ -53,6 +55,7 @@ export const routes = [
 	"cv",
 	"apps/time",
 	"projects/time",
+	"hardware",
 ];
 export function convert(value: string) {
 	if (!/^-?\d{1,12}$/.test(value)) return null;

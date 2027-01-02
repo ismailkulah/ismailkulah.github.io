@@ -1,3 +1,4 @@
+import {openTool} from "./open-tool.mjs"
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -50,10 +51,10 @@ try {
 	await demo(2);
 	await p.click("#ad-intel");
 	await p.waitForSelector("#ti-list button");
-	await p.click("[data-tab=identity]");
+	await openTool(p,"identity");
 	await p.click("#ad-soc");
 	await p.waitForSelector("#ic-events summary");
-	await p.click("[data-tab=identity]");
+	await openTool(p,"identity");
 	await p.click("#ad-win");
 	await p.waitForSelector("#w-out");
 	await p.click("#w-ad");

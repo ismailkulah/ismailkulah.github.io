@@ -48,14 +48,6 @@ export const extra = [
 		"Locate formatting and direction marks",
 	],
 	[
-		"frequency",
-		"Σ",
-		"Günlük özeti",
-		"Log summary",
-		"En sık tekrarlanan 100 satır",
-		"Top 100 repeated lines",
-	],
-	[
 		"redact",
 		"•••",
 		"Kayıt maskeleme",
@@ -71,14 +63,6 @@ export const extra = [
 		"İlk baytlardan olası türü bul",
 		"Estimate type from leading bytes",
 	],
-	[
-		"uuid",
-		"v4",
-		"UUID üretici",
-		"UUID generator",
-		"Rastgele 10 benzersiz kimlik",
-		"Generate 10 random identifiers",
-	],
 ] as const;
 const bytes = (arr: Uint8Array) =>
 	Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -88,8 +72,6 @@ export async function processInput(
 	reverse: boolean,
 	tr: boolean,
 ) {
-	if (id === "uuid")
-		return Array.from({ length: 10 }, () => crypto.randomUUID()).join("\n");
 	if (!s || s.length > 100000) throw Error();
 	switch (id) {
 		case "hex": {
@@ -143,16 +125,6 @@ export async function processInput(
 						m[0].codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0"),
 				).join("\n") || (tr ? "Bulunamadı" : "None found")
 			);
-		case "frequency": {
-			const counts = new Map<string, number>();
-			for (const line of s.split(/\r?\n/))
-				if (line) counts.set(line, (counts.get(line) || 0) + 1);
-			return [...counts]
-				.sort((a, b) => b[1] - a[1])
-				.slice(0, 100)
-				.map(([line, n]) => n + " × " + line)
-				.join("\n");
-		}
 		case "redact":
 			return s
 				.replace(/[\w.+-]{1,128}@[\w.-]+\.[a-z]{2,}/gi, "[EMAIL]")
