@@ -1,0 +1,55 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==="tr"?a:b
+---
+<div id="identity" hidden>
+<div class="idhero">
+<svg aria-hidden="true" viewBox="0 0 210 145">
+<g fill="none" stroke="#5895bb"><path d="M26 28L108 72L178 22M108 72L180 121M108 72L30 119M108 72V16M26 28V119M178 22L180 121" stroke-dasharray="5 4"/></g>
+{[[26,28],[30,119],[108,16],[178,22],[180,121],[108,72]].map(([x,y],i)=><g><circle cx={x} cy={y} r={i===5?29:13} fill={i===3?'#ffac75':'#5be4cc'} opacity=".16"/><circle cx={x} cy={y} r={i===5?17:6} fill={i===3?'#ffac75':'#5be4cc'}/></g>)}
+<path d="M98 81q10 -14 20 0" fill="#123046"/><circle cx="108" cy="67" r="5" fill="#123046"/></svg>
+<small>15　 /　 IDENTITY SECURITY</small>
+<h2>Active Directory<br/>Security Analyzer</h2>
+<p>{t("Hesap, oturum ve grup değişikliklerini Windows Security kayıtlarıyla izle.","Trace accounts, sessions and group changes through Windows Security logs.")}</p></div>
+<section><small>{t("REHBERLİ VAKALAR","GUIDED CASES")}</small><div id="ad-demo"></div>
+<p id="ad-guide"></p>
+<input id="ad-files" type="file" multiple accept=".evtx,.xml,.json,.jsonl,.csv" aria-label="Windows Security"/>
+<textarea id="ad-text" rows="3" aria-label="Logs" placeholder={t("Security kayıtlarını yapıştır veya dosya seç. Örnek için yukarıdaki vakalardan birini aç.","Paste Security events or choose files. Open a case above for sample data.")}></textarea>
+<p>{t("Yerel analiz · EVTX, XML, JSON(L), CSV · 32 MB / 20.000 olay. Channel = Security ve EventID gerekli. Korelasyon için saat dilimli _time veya TimeCreated ekle.","Local analysis · EVTX, XML, JSON(L), CSV · 32 MB / 20,000 events. Include Channel = Security and EventID. Use _time or TimeCreated with timezone for correlation.")}</p>
+<button id="ad-run">{t("Kimlikleri incele","Review identities")} ↗</button><button id="ad-clear">{t("Temizle","Clear")}</button>
+<p id="ad-state" role="status"></p>
+<details><summary>{t("Kapsam ve eşikler","Scope and thresholds")}</summary>
+<p>{t("Kerberos ve NTLM hataları aynı cihaz, kaynak, hesap ve protokol için 5 dakikada 3 kez görülürse öncelik artar. 4672 için önceki 5 dakika, yeni üyelik için 30 dakika incelenir. Administrators, Domain Admins, Schema Admins ve Enterprise Admins grup SID’leri işaretlenir. Yerel hesaplar da görünebilir. Kayıtlar güncel üyelik veya ihlal kanıtı değildir.","Priority rises after 3 failures per host, source, account and protocol in 5 minutes. The lookback is 5 minutes for 4672 and 30 minutes for membership after creation. Administrators, Domain Admins, Schema Admins and Enterprise Admins SIDs are flagged. Local accounts may appear. Logs cannot prove current membership or compromise.")}</p>
+<p>4624 · 4625 · 4648 · 4672 · 4720 · 4722 · 4724–4726 · 4728–4729 · 4732–4733 · 4738 · 4740 · 4756–4757 · 4767–4769 · 4771 · 4776</p></details>
+</section>
+<section hidden id="ad-out">
+<small>UTC　 /　{t("KİMLİK HAREKETLERİ","IDENTITY ACTIVITY")}</small>
+<div id="ad-kpi"></div><div id="ad-tabs"></div>
+<input id="ad-find" placeholder={t("Hesap, SID, IP, Event ID…","Account, SID, IP, Event ID…")} aria-label="Filter"/>
+<label><input type="checkbox" id="ad-high"/> {t("Öncelikli","Priority")}</label>
+<div class="adgrid"><div><div id="ad-list"></div><button id="ad-more">+ 50</button></div><div id="ad-detail"></div></div>
+<p>{t("Aşağıdaki işlemler filtrelenen kayıtları kapsar. JSON raporunda hassas alanlar bulunabilir.","Actions apply to filtered records. JSON reports may include sensitive fields.")}</p>
+<button id="ad-win">Windows Logs →</button><button id="ad-soc">SOC Investigation →</button><button id="ad-intel">Threat Intel →</button><button id="ad-json">JSON ↓</button><p id="ad-msg" role="status"></p>
+</section></div>
+<style is:global>
+#identity{min-width:0;overflow-wrap:anywhere;color:#eef5ff}
+#identity section,#identity .idhero{border:1px solid #31475f;background:#101e33;padding:clamp(14px,3vw,29px);border-radius:20px;margin-bottom:15px}
+#identity .idhero{background:radial-gradient(ellipse at top right,#1a4e63,#101d35 70%)}
+#identity svg{float:right;width:31%;max-height:200px}
+#identity h2{font:720 clamp(24px,3.5vw,48px)/1.04 system-ui;letter-spacing:-.05em;color:white;margin:18px 0}
+#identity small,#identity summary,#identity #ad-guide,#identity #ad-state{font:600 13px/1.65 monospace;color:#80eed8}
+#identity p{color:#bdcee3;font:14px/1.6 system-ui}
+#identity :is(button,input,textarea){color:#eef6ff;background:#081629;border-radius:11px;border:1px solid #35516a;font-size:14px;margin:4px 3px 4px 0;max-width:100%;min-width:0;padding:11px}
+#identity textarea{width:100%;display:block;font-family:monospace}
+#identity :is(button,summary){white-space:normal;cursor:pointer}
+#identity button:is(:hover,[aria-pressed=true]),#identity #ad-run{color:#102034;background:#7de9d2}
+#ad-demo,#ad-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+#identity #ad-demo button:not(:hover),#ad-kpi div{background:linear-gradient(125deg,#203d60,#152942);border-radius:12px;padding:16px 10px;text-align:left}
+#ad-kpi b{display:block;font-size:26px;color:#85f1d8}
+.adgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;margin:16px 0}
+#ad-list,#ad-detail{max-height:490px;overflow:auto}
+#identity #ad-list button{width:100%;text-align:left;white-space:pre-wrap;font:13px/1.65 monospace;overflow-wrap:anywhere}
+#identity #ad-list .urgent{border-left:4px solid #ffaf7a}
+#ad-detail{background:#09162a;padding:15px;border-radius:12px}
+#identity pre{white-space:pre-wrap;color:#cde3fa;overflow-wrap:anywhere;font:13px/1.55 monospace}
+@media(max-width:740px){#ad-demo,#ad-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.adgrid{grid-template-columns:minmax(0,1fr)}#ad-list{max-height:240px}#identity svg{display:none}}
+</style>

@@ -28,3 +28,7 @@ Network Forensics Pro · /apps/workspace/#networklab · PCAP ve PCAPNG Ethernet 
 ## Windows Event Log Analyzer Pro
 
 /apps/workspace/#winlog altında EVTX, XML, JSON(L) ve CSV analizi, dört rehberli vaka, kanal bazlı Event ID kütüphanesi, oturum korelasyonu, PowerShell blokları, süreç ağacı, SigmaHQ taraması ve ATT&CK etiketleri eklendi. Forensic Lab üzerinden aktarım, SOC Investigation, Threat Intel ve Detection 2.0 bağlantıları bulunur. JSON ve HTML raporları ile yazdırma üzerinden PDF desteklenir. Yerel giriş 32 MB ve 20.000 olayla sınırlıdır. Zamanı eksik olaylar zaman korelasyonuna alınmaz. Desteklenmeyen Sigma kuralları ve işlem sınırları arayüzde belirtilir.
+
+## Active Directory Security Analyzer
+
+/apps/workspace/#identity altında Windows Security kayıtlarında hesap ve grup değişiklikleri, ayrıcalıklı oturumlar, Kerberos ve NTLM için yerel analiz eklendi. Dört rehberli vaka, bağlantılı olaylar, Windows Logs ile çift yönlü aktarım, SOC Investigation, Threat Intel ve filtrelenmiş JSON raporu bulunur. Sonuçlar yüklenen olaylara dayanır. Canlı dizin bağlantısı yoktur. Test bağımlılığı ws 8.23.4 sürümüne güncellendi.

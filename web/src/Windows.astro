@@ -35,7 +35,7 @@ const t=(a:string,b:string)=>Astro.props.l==="tr"?a:b
 <p>{t("Rapor ham kayıt alanlarını içerir. Paylaşmadan önce hassas verileri kontrol et.","Reports include raw fields. Review sensitive data before sharing.")}</p>
 <input id="w-case" placeholder="Case ID" aria-label="Case ID"/><textarea id="w-notes" rows="2" placeholder={t("Analist notları","Analyst notes")} aria-label="Notes"></textarea>
 <p>{t("Detection 2.0 ilk eşleşen Sigma kuralını açar. Eşleşme yoksa ilk olayın ID’sinden örnek kural üretir.","Detection 2.0 opens the first matching Sigma rule or builds a sample from the first event ID.")}</p>
-<button id="w-soc">SOC Investigation →</button><button id="w-intel">Threat Intel →</button><button id="w-d2">Detection 2.0 →</button>
+<button id="w-ad">AD Security →</button><button id="w-soc">SOC Investigation →</button><button id="w-intel">Threat Intel →</button><button id="w-d2">Detection 2.0 →</button>
 <button id="w-json">JSON ↓</button><button id="w-html">HTML ↓</button><button id="w-print">{t("Yazdır / PDF","Print / PDF")}</button><p id="w-msg" role="status"></p>
 </section></div></div>
 <style is:global>

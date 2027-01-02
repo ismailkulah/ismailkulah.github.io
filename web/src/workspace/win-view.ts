@@ -465,6 +465,10 @@ export function setupWin(
 	};
 	el("d2").onclick = () =>
 		replay(view, view.find((e) => e.hits.length)?.hits[0]);
+	el("ad").onclick = () =>
+		document.dispatchEvent(
+			new CustomEvent("identity-events", { detail: { items: view, sample } }),
+		);
 	el("soc").onclick = () => {
 		if (!view.length || view.length > 3000) {
 			el("msg").textContent = "SOC · 1–3000";

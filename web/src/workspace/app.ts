@@ -1,3 +1,4 @@
+import { setupIdentity } from "./identity-view";
 import { setupWin } from "./win-view";
 import { setupD2 } from "./detection2-view";
 import { setupNetwork } from "./network-view";
@@ -504,6 +505,7 @@ click("rulelink", () => {
 	}
 });
 const transfer = setupIntel(tab, download);
+const clearIdentity = setupIdentity(tab, transfer, download);
 const clearWin = setupWin(transfer, download, tab);
 const d2 = setupD2(tab, transfer, download);
 const clearNetwork = setupNetwork(transfer, download);
@@ -702,6 +704,7 @@ function forget() {
 		"#desk input,#desk textarea",
 	))
 		f.value = "";
+	clearIdentity();
 	clearWin();
 	d2.clear();
 	const training = el("f-rule") as HTMLTextAreaElement;
@@ -747,6 +750,7 @@ tab(
 		"networklab",
 		"detection2",
 		"winlog",
+		"identity",
 		"vault",
 		"matrix",
 	].includes(hash)
