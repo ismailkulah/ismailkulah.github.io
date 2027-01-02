@@ -1,34 +1,57 @@
 ---
-const t=(a:string,b:string)=>Astro.props.l==="tr"?a:b
+import {collection,photos} from "./atlas-data"
+import Diagram from "./HardwareDiagram.astro"
+import "./atlas.css"
+const tr=Astro.props.l==="tr"
+const t=(a:string,b:string)=>tr?a:b
+const entries=collection(tr)
+const more=[
+["Tableau T356789iu",t("Dahili yazma engelleyici","Internal write blocker"),t("5,25 inç sürücü yuvasına yerleşir. SATA, USB, PCIe, SAS, FireWire ve IDE kaynakları için kullanılır. Taşınabilir T8u’dan farklı bir cihazdır.","Installs in a 5.25-inch bay and supports SATA, USB, PCIe, SAS, FireWire and IDE sources. Distinct from the portable T8u."),"DIFOSE · PDF","https://www.difose.com.tr/wp-content/uploads/2021/02/BR.D.265_Tableau_FORENSIC-UNIVERSAL-BRIDGE-T356789iu-TR.pdf"],
+["Tableau TX1",t("Adli imaj cihazı","Forensic imager"),t("Kaynak medyadan imaj alabilen bağımsız bir sistem. Üretici belgesindeki kaynak ve hedef portlarını karşılaştır.","A standalone imaging system. Compare the source and destination ports in the product overview."),"OpenText · PDF","https://www.opentext.com/assets/documents/en-US/pdf/opentext-po-tableau-tx1-en.pdf"],
+["DIFOSE uMaGeR",t("Adli kopyalama","Forensic acquisition"),t("DIFOSE, E01, RAW/DD ve AFF4 çıktı seçenekleriyle SHA-256 doğrulaması ve delil zinciri raporlaması sunulduğunu belirtiyor.","DIFOSE lists E01, RAW/DD and AFF4 outputs with SHA-256 verification and chain-of-custody reporting."),"DIFOSE","https://difose.com.tr/arge/umager.html"]
+]
 ---
-<section id="hardware">
-<div id="hw-models"></div>
-<div class="bench">
-<div>
-<div id="hw-stage" role="img" aria-label={t("Döndürülebilir donanım modeli","Rotatable hardware model")}></div>
-<div class="hw-controls"><button id="hw-spin">{t("Döndür","Rotate")}</button>
-<button id="hw-home">{t("İlk açı","Reset view")}</button>
-<input type="range" id="hw-angle" min="-180" max="180" value="0" aria-label={t("Görüş açısı","View angle")}/></div>
+<div id="atlas">
+<div class="at-head">
+<h1>{t("Donanım atlası","Hardware atlas")}</h1>
+<div class="at-groups">
+<button id="at-pc" aria-pressed="true">{t("Bilgisayar","Computer")} <span>05</span></button>
+<button id="at-dfir" aria-pressed="false">{t("Adli bilişim","Forensics")} <span>04</span></button>
+</div></div>
+<div id="at-body">
+<div class="at-visual">
+<div class="at-tools">
+<button id="at-points" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2"/></svg>{t("İşaretler","Markers")}</button>
+<div class="at-zoom">
+<button id="at-less" aria-label={t("Uzaklaştır","Zoom out")}>−</button><button id="at-reset" title={t("Görünümü sıfırla","Reset view")}>100%</button><button id="at-plus" aria-label={t("Yakınlaştır","Zoom in")}>+</button>
+<button id="at-full" aria-label={t("Tam ekran","Full screen")} aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
+</div></div>
+<div id="at-viewport"><div id="at-image"><img id="at-photo" alt="Intel Core i7-12700K" src="/atlas/intel-top.webp" fetchpriority="high" draggable="false"/><div id="at-marks"></div></div></div>
+<div class="at-strip"><button id="at-prev" aria-label={t("Önceki ürün","Previous device")}>←</button>
+<button id="at-flip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a7 7 0 1 0 0 5 M16 2v6h-6"/></svg><span>{t("Alt yüz","Underside")}</span></button>
+<span id="at-pan">{t("Yakınlaştır ve sürükle","Zoom and drag")}</span>
+<button id="at-next" aria-label={t("Sonraki ürün","Next device")}>→</button></div>
 </div>
-<div class="hw-info"><small id="hw-index"></small><h2 id="hw-title"></h2><p id="hw-body"></p><small>{t("İNCELEME NOTU","EXAMINER NOTE")}</small><p id="hw-note"></p><div id="hw-parts"></div></div>
+<div class="at-inspector">
+<div class="at-ref"><span id="at-type"></span><span id="at-position"></span></div>
+<h2 id="at-model">{entries[0].model}</h2><div id="at-spec">{entries[0].spec}</div>
+<div id="at-choices"></div>
+<div id="at-reader" aria-live="polite" aria-atomic="true">
+<h3 id="at-title">{entries[0].views[0].pins[0].label}</h3><p id="at-info">{entries[0].views[0].pins[0].info}</p>
+<div class="at-note"><strong>{t("İnceleme notu","Examiner note")}</strong><p id="at-note">{entries[0].views[0].pins[0].note}</p></div>
 </div>
-<p>{t("Modeli sürükle. Bir parçanın üzerine gel, dokun veya listeden seç. Modeller eğitim amaçlıdır ve belirli bir üreticinin bağlantı düzenini göstermez.","Drag to rotate. Hover, tap or select a component. Educational models do not show any manufacturer’s specific port layout.")}</p>
-<a href="../apps/workspace/#forensic">Forensic Lab →</a>　<a href="https://www.nist.gov/itl/ssd/software-quality-group/computer-forensics-tool-testing-program-cftt">NIST CFTT ↗</a>
-</section>
-<script>import "./hardware"</script>
-<style is:global>
-#hardware .bench{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;border-radius:22px;background:#081527;color:#eef6ff;overflow:hidden;margin-top:15px}
-#hw-stage{height:clamp(350px,46vw,560px);position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#1b4154,transparent 72%),linear-gradient(#649bc51a 1px,transparent 1px),linear-gradient(90deg,#649bc51a 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
-#hw-stage:active{cursor:grabbing}
-#hw-stage :is(svg,canvas){width:100%;height:100%;display:block}
-#hardware button{padding:10px 13px;font-size:.9rem;margin:3px}
-#hardware button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-#hardware .bench button{color:#f2f8ff;border-color:#435978}
-#hardware .bench button:is(:hover,[aria-pressed=true]){background:#77f4ce;color:#061627}
-.hw-info{padding:clamp(20px,3vw,42px)}
-.hw-info p{color:#d1ddea;line-height:1.65;font-size:1rem}
-.hw-info small{color:#72ebd0}
-.hw-controls{display:flex;gap:6px;align-items:center;padding:14px;flex-wrap:wrap}
-#hw-angle{flex:1;min-width:80px;max-width:90%;accent-color:#70ecca;padding:0}
-@media(max-width:830px){#hardware .bench{grid-template-columns:minmax(0,1fr)}}
-</style>
+<div class="at-refs"><a id="at-document" target="_blank" rel="noopener noreferrer">{t("Üretici belgesi","Product data")} ↗</a>
+<a href="../apps/workspace/#forensic">Forensic Lab ↗</a></div>
+</div></div>
+<div class="at-catalog">
+{entries.map((entry,i)=><button data-device={entry.slug} aria-pressed={i===0}><img loading="lazy" decoding="async" src={'/atlas/'+photos[entry.views[0].photo].id+'-sm.webp'} alt="" width="52" height="42"/><span>{entry.short}</span></button>)}
+</div>
+<div class="at-credit">{t("Fotoğraf","Photo")} · <a id="at-credit" target="_blank" rel="noopener noreferrer"></a> / Wikimedia Commons · <a id="at-license" target="_blank" rel="noopener noreferrer"></a> · {t("Web için boyutlandırıldı","Resized for web")}</div>
+<div class="at-extras"><h2>{t("Adli bilişim cihazları","Forensic devices")}</h2>
+<p>{t("Ürün fotoğrafları ve teknik ayrıntılar için üretici veya dağıtıcı belgesini aç.","Open the manufacturer or distributor document for product images and specifications.")}</p>
+<div class="at-docs">{more.map(([model,title,note,site,url])=><a href={url} target="_blank" rel="noreferrer"><small>{title}</small><h3>{model}</h3><p>{note}</p><b>{site} ↗</b></a>)}</div></div>
+<details id="diagrams"><summary>{t("3B eğitim şemaları","3D teaching diagrams")} <span>{t("Anakart, yazma engelleyici ve imaj cihazı","Motherboard, write blocker and imager")}</span></summary>
+<Diagram l={Astro.props.l}/>
+</details>
+</div>
+<script>import "./atlas"</script>

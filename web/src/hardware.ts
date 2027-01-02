@@ -300,6 +300,7 @@ function build(j: number) {
 	select(0);
 }
 function resize() {
+	if (!stage.clientWidth || !stage.clientHeight) return;
 	const w = stage.clientWidth,
 		h = stage.clientHeight,
 		scale = 5.3 * Math.max(1, h / w);
@@ -402,3 +403,8 @@ function frame() {
 });
 build(0);
 resize();
+
+document.getElementById("diagrams")?.addEventListener("toggle", () => {
+	if (!stage.clientWidth) pause();
+	else resize();
+});

@@ -1,0 +1,34 @@
+---
+const t=(a:string,b:string)=>Astro.props.l==="tr"?a:b
+---
+<div id="hardware">
+<div id="hw-models"></div>
+<div class="bench">
+<div>
+<div id="hw-stage" role="img" aria-label={t("Döndürülebilir donanım modeli","Rotatable hardware model")}></div>
+<div class="hw-controls"><button id="hw-spin">{t("Döndür","Rotate")}</button>
+<button id="hw-home">{t("İlk açı","Reset view")}</button>
+<input type="range" id="hw-angle" min="-180" max="180" value="0" aria-label={t("Görüş açısı","View angle")}/></div>
+</div>
+<div class="hw-info"><small id="hw-index"></small><h2 id="hw-title"></h2><p id="hw-body"></p><small>{t("İNCELEME NOTU","EXAMINER NOTE")}</small><p id="hw-note"></p><div id="hw-parts"></div></div>
+</div>
+<p>{t("Modeli sürükle. Bir parçanın üzerine gel, dokun veya listeden seç. Modeller eğitim amaçlıdır ve belirli bir üreticinin bağlantı düzenini göstermez.","Drag to rotate. Hover, tap or select a component. Educational models do not show any manufacturer’s specific port layout.")}</p>
+<a href="../apps/workspace/#forensic">Forensic Lab →</a>　<a href="https://www.nist.gov/itl/ssd/software-quality-group/computer-forensics-tool-testing-program-cftt">NIST CFTT ↗</a>
+</div>
+
+<style is:global>
+#hardware .bench{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;border-radius:22px;background:#081527;color:#eef6ff;overflow:hidden;margin-top:15px}
+#hw-stage{height:clamp(350px,46vw,560px);position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#1b4154,transparent 72%),linear-gradient(#649bc51a 1px,transparent 1px),linear-gradient(90deg,#649bc51a 1px,transparent 1px);background-size:auto,28px 28px,28px 28px}
+#hw-stage:active{cursor:grabbing}
+#hw-stage :is(svg,canvas){width:100%;height:100%;display:block}
+#hardware button{padding:10px 13px;font-size:.9rem;margin:3px}
+#hardware button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#hardware .bench button{color:#f2f8ff;border-color:#435978}
+#hardware .bench button:is(:hover,[aria-pressed=true]){background:#77f4ce;color:#061627}
+.hw-info{padding:clamp(20px,3vw,42px)}
+.hw-info p{color:#d1ddea;line-height:1.65;font-size:1rem}
+.hw-info small{color:#72ebd0}
+.hw-controls{display:flex;gap:6px;align-items:center;padding:14px;flex-wrap:wrap}
+#hw-angle{flex:1;min-width:80px;max-width:90%;accent-color:#70ecca;padding:0}
+@media(max-width:830px){#hardware .bench{grid-template-columns:minmax(0,1fr)}}
+</style>

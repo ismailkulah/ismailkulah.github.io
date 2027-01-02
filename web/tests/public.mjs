@@ -41,7 +41,25 @@ const routes = [
 ];
 import { existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+const atlas = [
+	"intel-top",
+	"intel-base",
+	"ddr4",
+	"nvme",
+	"board",
+	"gtx",
+	"t8u",
+	"sata",
+	"dossier",
+	"sinabis",
+].flatMap((id) => ["", "-sm"].map((s) => "atlas/" + id + s + ".webp"));
+for (const path of atlas) {
+	const data = readFileSync("dist/" + path);
+	assert.equal(data.toString("ascii", 8, 12), "WEBP");
+	assert.ok(data.length < 1500000);
+}
 const allowed = new Set([
+	...atlas,
 	"404.html",
 	"robots.txt",
 	"rss.xml",

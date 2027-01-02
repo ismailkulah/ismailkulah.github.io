@@ -27,8 +27,47 @@ try {
 	await p.waitForSelector('[data-group="Detection"][aria-pressed="true"]');
 	assert.equal(await p.locator(".tile:visible").count(), 3);
 	await go("/hardware/");
-	await p.waitForSelector("#hw-parts button");
+	const ready = () =>
+		p.locator("#at-photo").evaluate(async (img) => {
+			await img.decode();
+			return img.naturalWidth;
+		});
+	assert.ok((await ready()) > 1200);
 	await shot("hardware");
+	await p.locator("#at-marks button").nth(1).hover();
+	assert.match(await p.innerText("#at-title"), /Model/);
+	await p.click("#at-flip");
+	assert.ok((await ready()) > 1200);
+	assert.match(await p.getAttribute("#at-photo", "src"), /intel-base/);
+	await p.click("#at-plus");
+	assert.equal(await p.innerText("#at-reset"), "150%");
+	await p.click("#at-reset");
+	await p.click("#at-points");
+	assert.ok(await p.isHidden("#at-marks"));
+	await p.click("#at-points");
+	await p.click("#at-full");
+	await p.waitForSelector("#at-full[aria-pressed=true]");
+	await p.click("#at-full");
+	await p.waitForSelector("#at-full[aria-pressed=false]");
+	await p.click("#at-dfir");
+	assert.match(await p.innerText("#at-model"), /Tableau T8u/);
+	await ready();
+	await shot("tableau");
+	assert.equal(await p.locator("[data-device]").count(), 9);
+	for (const b of await p.locator("[data-device]").all()) {
+		await b.click();
+		assert.ok((await ready()) > 1100);
+		assert.ok(
+			(await p.getAttribute("#at-credit", "href")).startsWith(
+				"https://commons.wikimedia.org/",
+			),
+		);
+		assert.ok((await p.locator("#at-marks button").count()) >= 3);
+		await p.locator("#at-choices button").last().click();
+		assert.ok((await p.innerText("#at-note")).length > 30);
+	}
+	await p.click("#diagrams summary");
+	await p.waitForSelector("#hw-parts button");
 	for (const i of [1, 2, 0]) {
 		await p.locator("#hw-models button").nth(i).click();
 		await p.locator("#hw-parts button").nth(1).click();
@@ -53,6 +92,19 @@ try {
 	const report = JSON.parse(readFileSync(await (await wait).path(), "utf8"));
 	assert.ok(report.rows.some((r) => r.inventory && r.id === "T1059.001"));
 	await p.setViewportSize({ width: 375, height: 812 });
+	await go("/en/hardware/#tableau-t8u");
+	await ready();
+	await shot("atlas-mobile");
+	assert.match(await p.innerText("#at-title"), /Write protection/);
+	for (const b of await p.locator("[data-device]").all()) {
+		await b.click();
+		await ready();
+		assert.ok(
+			await p.evaluate(
+				() => document.documentElement.scrollWidth <= innerWidth,
+			),
+		);
+	}
 	for (const path of [
 		"/",
 		"/hardware/",

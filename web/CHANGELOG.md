@@ -40,3 +40,7 @@ Ana sayfada ve çalışma alanında Analyze, Intelligence, Detection, Forensics 
 ATT&CK Rule Map teknik etiketlerine göre Atomic Red Team test adlarını, Splunk Security Content üretim kurallarını ve SigmaHQ kaynaklarını karşılaştırır. Harita kaynağı komut içermez. Katalog eşleşmeleri çalıştırılmış test sonucu değildir. Mevcut altı saatlik yayın döngüsü yeni dizini de günceller. Ek kaynak kesintisinde son doğrulanan kayıtlı kopya kullanılır.
 
 Blogda 20 yeni iki dilli içerik, 41 açılır yanıt, kaynaklar ve ilgili araç bağlantıları var. Donanım sayfası üç özgün şematik 3B model içerir. WebGL yoksa SVG kullanılır.
+
+## Donanım atlası
+
+Dokuz cihaz için on gerçek fotoğraf, iki dilli bileşen işaretleri, Intel işlemci ön ve arka yüzü, büyütme, sürükleme, tam ekran ve doğrudan cihaz bağlantıları eklendi. Tableau USB ve SATA köprüleri, Sinabis yazma engelleyici ve Logicube Dossier sahadaki örnekleriyle görülebilir. Üç boyutlu eğitim şemaları ayrı bir bölümde isteğe bağlı yüklenir. Fotoğraflar yerelden WebP biçiminde sunulur. Kaynak, fotoğrafçı ve lisans her görünüme bağlıdır. DIFOSE ile OpenText ürün dokümanları ayrıca listelenir.
